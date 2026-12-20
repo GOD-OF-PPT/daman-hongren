@@ -1,0 +1,1278 @@
+---
+import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { SITE_CONTENT } from '../../data/content';
+import CinnabarSeal from '../visuals/CinnabarSeal.astro';
+import InteractiveMirrors from '../InteractiveMirrors.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = SITE_CONTENT[locale];
+const editionsHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+---
+
+<div class="edition-dongshan">
+  <!-- HERO: Monumental Horizontal/Vertical Counterpoint with Xuan Paper Negative Space -->
+  <section class="ds-hero" aria-labelledby="hero-title">
+    <div class="ds-container ds-hero-grid">
+      <div class="ds-hero-main">
+        <p class="ds-eyebrow">{c.hero.eyebrow}</p>
+        <h1 id="hero-title" class="ds-h1">{c.hero.headline}</h1>
+        <blockquote class="ds-hero-quote">
+          <p>{c.hero.fullQuote}</p>
+          <footer>{c.hero.sourceCitation}</footer>
+        </blockquote>
+        <p class="ds-hero-lead">{c.hero.lead}</p>
+
+        <div class="ds-continuation-box">
+          <span class="ds-tag">{locale === 'zh' ? '下文付法考题' : 'Immediate Continuation'}</span>
+          <p>{c.hero.scripturalContinuation}</p>
+        </div>
+
+        <div class="ds-translation-note">
+          <span class="ds-note-label">{c.hero.translationNoteLabel}</span>
+          <p>{c.hero.translationNote}</p>
+        </div>
+
+        <div class="ds-hero-actions">
+          <a href="#origin" class="ds-btn ds-btn-primary">{c.ui.scrollPrompt} ↓</a>
+          <a href={editionsHref} class="ds-btn ds-btn-ghost">{c.ui.allEditionsCta}</a>
+        </div>
+      </div>
+
+      <!-- Classical Vertical Calligraphy Column (writing-mode: vertical-rl on desktop) -->
+      <aside class="ds-scroll-column" aria-label={locale === 'zh' ? '弘忍大师法语竖排卷轴' : 'Classical vertical Chinese inscription'}>
+        <div class="ds-scroll-frame">
+          <div class="ds-vertical-text" lang="zh-CN">
+            {c.hero.verticalLines.map((line) => (
+              <span class="ds-v-line">{line}</span>
+            ))}
+          </div>
+          <div class="ds-seal-cluster">
+            <CinnabarSeal
+              chars={c.hero.sealPrimary}
+              size={58}
+              variant="cinnabar"
+              label={locale === 'zh' ? '东山法门印' : 'East Mountain Seal'}
+            />
+            <span class="ds-colophon-vert" lang="zh-CN">唐 · 黄梅五祖弘忍</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ASYMMETRIC MUSEUM FOLIO BODY (3-col Sticky Index Rail + 9-col Reading Spine) -->
+  <div class="ds-container ds-body-shell">
+    <aside class="ds-folio-rail" aria-label={locale === 'zh' ? '卷次索引' : 'Folio index'}>
+      <div class="ds-rail-sticky">
+        <div class="ds-rail-head">
+          <CinnabarSeal chars={c.hero.sealSecondary} size={40} variant="cinnabar" />
+          <div>
+            <strong>{locale === 'zh' ? '东山卷轴' : 'Dongshan Scroll'}</strong>
+            <small>{locale === 'zh' ? '版式壹 · 默认旗舰' : 'Edition I · Default'}</small>
+          </div>
+        </div>
+        <ol class="ds-rail-list">
+          <li><a href="#origin"><span>01</span> {c.ui.navOrigin}</a></li>
+          <li><a href="#exegesis"><span>02</span> {c.ui.navExegesis}</a></li>
+          <li><a href="#master"><span>03</span> {c.ui.navMaster}</a></li>
+          <li><a href="#modern"><span>04</span> {c.ui.navModern}</a></li>
+          <li><a href="#growth"><span>05</span> {c.ui.navGrowth}</a></li>
+          <li><a href="#faq"><span>06</span> {c.ui.navFaq}</a></li>
+        </ol>
+        <div class="ds-rail-foot">
+          <a href={editionsHref}>{locale === 'zh' ? '五式排版总览 →' : '5 Design Editions →'}</a>
+          <a href={deploymentHref}>{locale === 'zh' ? '域名部署指南 →' : 'Cloudflare Guide →'}</a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="ds-reading-spine">
+      <!-- CHAPTER 01: ORIGIN -->
+      <section id="origin" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.origin.chapterLabel}</span>
+          <h2>{c.origin.title}</h2>
+          <p class="ds-epigraph">{c.origin.epigraph}</p>
+        </header>
+
+        <div class="ds-prose-with-margin">
+          <div class="ds-prose">
+            {c.origin.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+          <aside class="ds-marginalia">
+            <span class="ds-margin-kicker">{c.origin.marginaliaTitle}</span>
+            <p>{c.origin.marginaliaBody}</p>
+          </aside>
+        </div>
+
+        <div class="ds-dialogue-card">
+          <h3>{c.origin.dialogueBox.heading}</h3>
+          <p class="ds-muted">{c.origin.dialogueBox.context}</p>
+          <div class="ds-versus-grid">
+            <article class="ds-verse-panel">
+              <span class="ds-verse-label">{c.origin.dialogueBox.shenxiuLabel}</span>
+              <blockquote>{c.origin.dialogueBox.shenxiuVerse}</blockquote>
+            </article>
+            <article class="ds-verse-panel is-highlighted">
+              <span class="ds-verse-label">{c.origin.dialogueBox.huinengLabel}</span>
+              <blockquote>{c.origin.dialogueBox.huinengVerse}</blockquote>
+            </article>
+          </div>
+          <p class="ds-takeaway">{c.origin.dialogueBox.takeaway}</p>
+        </div>
+      </section>
+
+      <!-- CHAPTER 02: EXEGESIS -->
+      <section id="exegesis" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.exegesis.chapterLabel}</span>
+          <h2>{c.exegesis.title}</h2>
+          <p class="ds-sec-intro">{c.exegesis.intro}</p>
+        </header>
+
+        <div class="ds-clause-stack">
+          {c.exegesis.clauses.map((item) => (
+            <article class="ds-clause-card" id={item.id}>
+              <div class="ds-clause-top">
+                <span class="ds-clause-idx">{item.index}</span>
+                <span class="ds-clause-tag">{item.conceptTag}</span>
+              </div>
+              <h3 class="ds-clause-quote">{item.clauseText}</h3>
+              <p class="ds-clause-gloss">{item.pinyinOrGloss}</p>
+              <p class="ds-clause-headline">{item.headline}</p>
+              <p class="ds-clause-body">{item.commentary}</p>
+              <div class="ds-term-foot">
+                <strong>{item.keyTerm}：</strong>
+                <span>{item.keyTermMeaning}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="ds-matrix-wrap">
+          <h3>{c.exegesis.matrixTitle}</h3>
+          <p class="ds-muted">{c.exegesis.matrixSubtitle}</p>
+          <div class="table-scroll">
+            <table class="ds-table">
+              <thead>
+                <tr>
+                  <th>{c.ui.dimensionLabel}</th>
+                  <th>{c.ui.meritColumnLabel}</th>
+                  <th>{c.ui.natureColumnLabel}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {c.exegesis.comparisonRows.map((row) => (
+                  <tr>
+                    <td class="ds-td-dim">{row.dimension}</td>
+                    <td>{row.meritSeeking}</td>
+                    <td class="ds-td-nature">{row.selfNature}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 03: MASTER HONGREN -->
+      <section id="master" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.master.chapterLabel}</span>
+          <h2>{c.master.title}</h2>
+          <p class="ds-master-meta">{c.master.lifespan} · {c.master.epithet}</p>
+          <p class="ds-sec-intro">{c.master.intro}</p>
+        </header>
+
+        <ol class="ds-timeline">
+          {c.master.timeline.map((ev) => (
+            <li>
+              <div class="ds-tl-year tabular-nums">{ev.year}</div>
+              <div class="ds-tl-content">
+                <h3>{ev.title}</h3>
+                <p>{ev.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="ds-treatise-block">
+          <span class="ds-tag">{c.master.treatiseTitle}</span>
+          <blockquote>{c.master.treatiseQuote}</blockquote>
+          <p>{c.master.treatiseCommentary}</p>
+        </div>
+
+        <div class="ds-pillars-grid">
+          {c.master.innovations.map((pillar) => (
+            <article class="ds-pillar-card">
+              <div class="ds-pillar-meta">
+                <span>{pillar.code}</span>
+                <small>{pillar.classicalRef}</small>
+              </div>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- CHAPTER 04: MODERN RELEVANCE -->
+      <section id="modern" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.modern.chapterLabel}</span>
+          <h2>{c.modern.title}</h2>
+          <p class="ds-sec-intro">{c.modern.intro}</p>
+        </header>
+
+        <div class="ds-modern-grid">
+          {c.modern.diagnoses.map((d) => (
+            <article class="ds-modern-card">
+              <div class="ds-modern-head">
+                <span class="ds-modern-num">{d.numeral}</span>
+                <span class="ds-modern-tag">{d.tag}</span>
+              </div>
+              <h3>{d.title}</h3>
+              <p class="ds-modern-illusion">
+                <strong>{c.ui.illusionLabel}：</strong>
+                {d.illusion}
+              </p>
+              <p class="ds-modern-body">{d.diagnosis}</p>
+              <div class="ds-modern-shift">
+                <span>{c.ui.awakeningLabel}</span>
+                <p>{d.awakeningShift}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <!-- CHAPTER 05: PERSONAL DEVELOPMENT & AWAKENING -->
+      <section id="growth" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.growth.chapterLabel}</span>
+          <h2>{c.growth.title}</h2>
+          <p class="ds-sec-intro">{c.growth.intro}</p>
+        </header>
+
+        <div class="ds-ordering-panel">
+          <span class="ds-tag">{c.growth.orderingPrinciple.badge}</span>
+          <h3>{c.growth.orderingPrinciple.title}</h3>
+          <p class="ds-formula">{c.growth.orderingPrinciple.formula}</p>
+          {c.growth.orderingPrinciple.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+
+        <h3 class="ds-sub-heading">{c.growth.stagesTitle}</h3>
+        <div class="ds-stages-list">
+          {c.growth.stages.map((st) => (
+            <article class="ds-stage-row">
+              <div class="ds-stage-seal" aria-hidden="true">{st.chineseSeal}</div>
+              <div class="ds-stage-body">
+                <div class="ds-stage-kicker">{st.step} · {st.hongrenPrinciple}</div>
+                <h4>{st.title}</h4>
+                <p class="ds-stage-sub">{st.subtitle}</p>
+                <p>{st.narrative}</p>
+                <div class="ds-practice-cue">
+                  <strong>{c.ui.practiceLabel}：</strong>
+                  <span>{st.practiceCue}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="ds-mirrors-slot">
+          <InteractiveMirrors
+            locale={locale}
+            title={c.growth.mirrorsTitle}
+            intro={c.growth.mirrorsIntro}
+            mirrors={c.growth.mirrors}
+            fullQuote={c.hero.fullQuote}
+            citation={c.hero.sourceCitation}
+            copyBtnLabel={c.ui.copyQuoteBtn}
+            copyDoneLabel={c.ui.copyQuoteDone}
+            instanceId="dongshan-mirrors"
+          />
+        </div>
+      </section>
+
+      <!-- CHAPTER 06: FAQ -->
+      <section id="faq" class="ds-section">
+        <header class="ds-sec-head">
+          <span class="ds-folio-badge">{c.faq.chapterLabel}</span>
+          <h2>{c.faq.title}</h2>
+        </header>
+        <div class="ds-faq-list">
+          {c.faq.items.map((item, idx) => (
+            <details class="ds-faq-item" open={idx === 0}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <!-- BOTTOM DESIGN & DEPLOYMENT BANNER -->
+      <section class="ds-cta-band" aria-label={locale === 'zh' ? '延伸探索' : 'Further exploration'}>
+        <div>
+          <h3>{locale === 'zh' ? '五式排版备选 × 域名部署方案' : '5 Design Editions × Cloudflare Deployment'}</h3>
+          <p>
+            {locale === 'zh'
+              ? '当前所见为「版式壹 · 东山卷轴」。您可随时切换对比其余四套截然不同的排版设计方案，或查看 Google Workspace 域名托管至 Cloudflare 的完整操作指南。'
+              : 'You are viewing Edition I (East Mountain Scroll). Compare all five distinct typographic architectures or inspect our Google Workspace → Cloudflare deployment blueprint.'}
+          </p>
+        </div>
+        <div class="ds-cta-links">
+          <a href={editionsHref} class="ds-btn ds-btn-primary">{c.ui.allEditionsCta}</a>
+          <a href={deploymentHref} class="ds-btn ds-btn-ghost">{c.ui.deploymentCta}</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+  .edition-dongshan {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(26, 25, 23, 0.014) 0px,
+      rgba(26, 25, 23, 0.014) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  }
+
+  .ds-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: clamp(1.15rem, 4vw, 2.5rem);
+  }
+
+  .ds-hero {
+    border-bottom: 1px solid var(--rule);
+    padding: clamp(2.8rem, 6vw, 5.2rem) 0 clamp(3rem, 6vw, 4.8rem);
+    background: linear-gradient(180deg, rgba(236, 229, 214, 0.45) 0%, transparent 100%);
+  }
+
+  .ds-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .ds-hero-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    }
+  }
+
+  .ds-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin: 0 0 1rem;
+    font-weight: 600;
+  }
+
+  .ds-h1 {
+    font-size: clamp(2.15rem, 4.6vw, 3.65rem);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    margin: 0 0 1.4rem;
+  }
+
+  .ds-hero-quote {
+    margin: 0 0 1.5rem;
+    padding: 1.2rem 1.4rem;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+  }
+
+  .ds-hero-quote p {
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.08rem, 1.8vw, 1.28rem);
+    font-weight: 600;
+    line-height: 1.75;
+  }
+
+  .ds-hero-quote footer {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .ds-hero-lead {
+    font-size: 1.03rem;
+    color: var(--ink-muted);
+    margin: 0 0 1.4rem;
+    max-width: 62ch;
+  }
+
+  .ds-continuation-box {
+    border: 1px solid var(--rule);
+    background: var(--bg-alt);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .ds-continuation-box p {
+    margin: 0.35rem 0 0;
+    font-size: 0.94rem;
+  }
+
+  .ds-translation-note {
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.95rem;
+    margin-bottom: 1.65rem;
+  }
+
+  .ds-note-label {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .ds-translation-note p {
+    margin: 0.3rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    font-style: italic;
+  }
+
+  .ds-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .ds-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.68rem 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  }
+
+  .ds-btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+  }
+
+  .ds-btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .ds-btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+  }
+
+  .ds-btn-ghost:hover {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+
+  /* Classical Vertical Calligraphy Scroll Column */
+  .ds-scroll-frame {
+    border: 1px solid var(--ink);
+    padding: 0.55rem;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .ds-scroll-frame::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--rule);
+    pointer-events: none;
+  }
+
+  .ds-vertical-text {
+    position: relative;
+    padding: 2rem 1.5rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    font-family: var(--font-serif-zh);
+    font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+    letter-spacing: 0.16em;
+    line-height: 1.75;
+    color: var(--ink);
+  }
+
+  @media (min-width: 960px) {
+    .ds-vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      min-height: 410px;
+      margin: 0 auto;
+      padding: 2rem 1.4rem;
+      gap: 1.15rem;
+      font-size: 1.48rem;
+      letter-spacing: 0.22em;
+    }
+  }
+
+  .ds-v-line:last-child {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .ds-seal-cluster {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.35rem 1.1rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ds-colophon-vert {
+    font-family: var(--font-serif-zh);
+    font-size: 0.85rem;
+    letter-spacing: 0.18em;
+    color: var(--ink-muted);
+  }
+
+  /* Body 3:9 Asymmetric Museum Grid */
+  .ds-body-shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding-top: 3.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .ds-body-shell {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 3.5rem;
+    }
+  }
+
+  .ds-folio-rail {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .ds-folio-rail {
+      display: block;
+    }
+  }
+
+  .ds-rail-sticky {
+    position: sticky;
+    top: 5.5rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.25rem;
+  }
+
+  .ds-rail-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ds-rail-head strong {
+    display: block;
+    font-size: 0.95rem;
+  }
+
+  .ds-rail-head small {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .ds-rail-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+  }
+
+  .ds-rail-list a {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0.45rem;
+    text-decoration: none;
+    color: var(--ink-muted);
+    border-radius: 2px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .ds-rail-list a:hover {
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .ds-rail-list span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+  }
+
+  .ds-rail-foot {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+
+  .ds-rail-foot a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .ds-rail-foot a:hover {
+    text-decoration: underline;
+  }
+
+  /* Chapters */
+  .ds-section {
+    padding-bottom: 4.25rem;
+    margin-bottom: 4.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ds-section:last-of-type {
+    border-bottom: none;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+  }
+
+  .ds-sec-head {
+    margin-bottom: 2rem;
+  }
+
+  .ds-folio-badge {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    border-bottom: 1px solid var(--accent);
+    padding-bottom: 0.2rem;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+
+  .ds-sec-head h2 {
+    font-size: clamp(1.55rem, 2.8vw, 2.2rem);
+    line-height: 1.3;
+    margin: 0 0 0.65rem;
+  }
+
+  .ds-epigraph {
+    font-size: 1.06rem;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .ds-sec-intro {
+    color: var(--ink-muted);
+    max-width: 66ch;
+    margin: 0.5rem 0 0;
+    font-size: 1.02rem;
+  }
+
+  .ds-prose-with-margin {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 820px) {
+    .ds-prose-with-margin {
+      grid-template-columns: minmax(0, 1fr) 230px;
+    }
+  }
+
+  .ds-prose p {
+    margin: 0 0 1.15rem;
+    font-size: 1.02rem;
+  }
+
+  .ds-marginalia {
+    border-left: 2px solid var(--accent);
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    align-self: start;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+
+  .ds-margin-kicker {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+
+  .ds-marginalia p {
+    margin: 0;
+    line-height: 1.65;
+  }
+
+  .ds-dialogue-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.6rem;
+  }
+
+  .ds-dialogue-card h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.2rem;
+  }
+
+  .ds-muted {
+    color: var(--ink-muted);
+    margin: 0 0 1.2rem;
+    font-size: 0.94rem;
+  }
+
+  .ds-versus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .ds-verse-panel {
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    padding: 1.15rem;
+  }
+
+  .ds-verse-panel.is-highlighted {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .ds-verse-label {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .ds-verse-panel blockquote {
+    margin: 0;
+    font-size: 1.04rem;
+    font-weight: 600;
+    line-height: 1.75;
+  }
+
+  .ds-takeaway {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--ink-muted);
+  }
+
+  /* Exegesis */
+  .ds-clause-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .ds-clause-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ds-clause-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .ds-clause-idx {
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .ds-clause-tag {
+    color: var(--ink-muted);
+  }
+
+  .ds-clause-quote {
+    font-size: 1.22rem;
+    margin: 0 0 0.25rem;
+    line-height: 1.45;
+  }
+
+  .ds-clause-gloss {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    margin: 0 0 0.8rem;
+  }
+
+  .ds-clause-headline {
+    font-weight: 600;
+    font-size: 0.96rem;
+    margin: 0 0 0.55rem;
+  }
+
+  .ds-clause-body {
+    margin: 0 0 1rem;
+    font-size: 0.93rem;
+    color: var(--ink-muted);
+    flex: 1;
+  }
+
+  .ds-term-foot {
+    border-top: 1px dashed var(--rule);
+    padding-top: 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .ds-term-foot strong {
+    color: var(--accent);
+  }
+
+  .ds-matrix-wrap h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.25rem;
+  }
+
+  .ds-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    font-size: 0.92rem;
+  }
+
+  .ds-table th,
+  .ds-table td {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .ds-table th {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    background: var(--bg-alt);
+    font-weight: 700;
+  }
+
+  .ds-td-dim {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ds-td-nature {
+    background: var(--accent-soft);
+  }
+
+  /* Master Hongren */
+  .ds-master-meta {
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    color: var(--accent);
+    margin: 0 0 0.65rem;
+  }
+
+  .ds-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+    border-left: 2px solid var(--rule);
+    padding-left: 1.5rem;
+  }
+
+  .ds-timeline li {
+    position: relative;
+    padding-bottom: 1.5rem;
+  }
+
+  .ds-timeline li::before {
+    content: "";
+    position: absolute;
+    left: -1.87rem;
+    top: 0.45rem;
+    width: 0.62rem;
+    height: 0.62rem;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  .ds-tl-year {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+  }
+
+  .ds-tl-content h3 {
+    font-size: 1.06rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .ds-tl-content p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .ds-treatise-block {
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    padding: 1.65rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .ds-tag {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .ds-treatise-block blockquote {
+    margin: 0.35rem 0 0.9rem;
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.85;
+  }
+
+  .ds-treatise-block p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .ds-pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+  }
+
+  .ds-pillar-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.2rem;
+  }
+
+  .ds-pillar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .ds-pillar-card h3 {
+    font-size: 1rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .ds-pillar-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+  }
+
+  /* Modern */
+  .ds-modern-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1.35rem;
+  }
+
+  .ds-modern-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ds-modern-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+  }
+
+  .ds-modern-num {
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .ds-modern-tag {
+    color: var(--ink-muted);
+  }
+
+  .ds-modern-card h3 {
+    font-size: 1.12rem;
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  .ds-modern-illusion,
+  .ds-modern-body {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--ink-muted);
+  }
+
+  .ds-modern-shift {
+    margin-top: auto;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.8rem;
+  }
+
+  .ds-modern-shift span {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .ds-modern-shift p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  /* Personal Growth */
+  .ds-ordering-panel {
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    margin-bottom: 2.25rem;
+  }
+
+  .ds-ordering-panel h3 {
+    font-size: 1.32rem;
+    margin: 0.2rem 0 0.8rem;
+  }
+
+  .ds-formula {
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.7rem 1rem;
+    border-left: 3px solid var(--accent);
+    margin: 0 0 1rem;
+  }
+
+  .ds-ordering-panel p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ds-sub-heading {
+    font-size: 1.25rem;
+    margin: 0 0 1.25rem;
+  }
+
+  .ds-stages-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    margin-bottom: 2.4rem;
+  }
+
+  .ds-stage-row {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 1.15rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.35rem;
+  }
+
+  @media (max-width: 560px) {
+    .ds-stage-row {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ds-stage-seal {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif-zh);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    background: var(--accent-soft);
+  }
+
+  .ds-stage-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .ds-stage-body h4 {
+    font-size: 1.12rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .ds-stage-sub {
+    font-weight: 600;
+    font-size: 0.94rem;
+    margin: 0 0 0.55rem;
+  }
+
+  .ds-stage-body p {
+    font-size: 0.94rem;
+    color: var(--ink-muted);
+    margin: 0 0 0.75rem;
+  }
+
+  .ds-practice-cue {
+    font-size: 0.88rem;
+    padding: 0.65rem 0.9rem;
+    background: var(--bg);
+    border-left: 2px solid var(--accent);
+  }
+
+  .ds-practice-cue strong {
+    color: var(--accent);
+  }
+
+  .ds-mirrors-slot {
+    margin-top: 1.5rem;
+  }
+
+  /* FAQ */
+  .ds-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ds-faq-item {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1rem 1.25rem;
+  }
+
+  .ds-faq-item summary {
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .ds-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ds-faq-item summary::after {
+    content: "+";
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 1.1rem;
+  }
+
+  .ds-faq-item[open] summary::after {
+    content: "−";
+  }
+
+  .ds-faq-item p {
+    margin: 0.85rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--rule);
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .ds-cta-band {
+    border: 1px solid var(--ink);
+    background: var(--bg-alt);
+    padding: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .ds-cta-band h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.18rem;
+  }
+
+  .ds-cta-band p {
+    margin: 0;
+    max-width: 54ch;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .ds-cta-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+</style>

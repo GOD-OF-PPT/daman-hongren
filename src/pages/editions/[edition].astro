@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EditionRenderer from '../../components/editions/EditionRenderer.astro';
+import { EDITION_ORDER, type EditionId } from '../../config/site';
+import { getEditionPreviewSeo } from '../../data/seo';
+
+export const getStaticPaths = (() =>
+  EDITION_ORDER.map((edition) => ({
+    params: { edition },
+  }))) satisfies GetStaticPaths;
+
+const edition = Astro.params.edition as EditionId;
+const locale = 'zh';
+const seo = getEditionPreviewSeo(locale, edition);
+---
+
+<BaseLayout
+  locale={locale}
+  edition={edition}
+  seo={seo}
+  currentPath={`/editions/${edition}/`}
+  showChapterNav={true}
+  activeSectionPage="monograph"
+>
+  <EditionRenderer edition={edition} locale={locale} />
+</BaseLayout>

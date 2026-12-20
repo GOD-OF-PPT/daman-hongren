@@ -1,0 +1,451 @@
+---
+import { getEditionsGalleryHref, getHomeHref, type Locale } from '../config/site';
+import {
+  DEPLOYMENT_OVERVIEW,
+  DEPLOYMENT_SCHEMES,
+  GOOGLE_WORKSPACE_DNS_CHECKLIST,
+} from '../data/deployment';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const isZh = locale === 'zh';
+const homeHref = getHomeHref(locale);
+const editionsHref = getEditionsGalleryHref(locale);
+---
+
+<div class="deploy-page">
+  <div class="dp-container">
+    <header class="dp-hero">
+      <span class="dp-eyebrow">{DEPLOYMENT_OVERVIEW.eyebrow[locale]}</span>
+      <h1>{DEPLOYMENT_OVERVIEW.title[locale]}</h1>
+      <p class="dp-lead">{DEPLOYMENT_OVERVIEW.lead[locale]}</p>
+    </header>
+
+    <!-- TWO CRITICAL CALLOUTS -->
+    <div class="dp-alerts">
+      <section class="dp-alert is-critical">
+        <h2>{DEPLOYMENT_OVERVIEW.criticalRuleTitle[locale]}</h2>
+        <p>{DEPLOYMENT_OVERVIEW.criticalRuleBody[locale]}</p>
+      </section>
+      <section class="dp-alert">
+        <h2>{DEPLOYMENT_OVERVIEW.technicalNuanceTitle[locale]}</h2>
+        <p>{DEPLOYMENT_OVERVIEW.technicalNuanceBody[locale]}</p>
+      </section>
+    </div>
+
+    <!-- COMPARISON MATRIX -->
+    <section class="dp-section">
+      <h2>{isZh ? '三种部署架构横向对比' : 'Side-by-Side Comparison of Three Hosting Architectures'}</h2>
+      <div class="table-scroll">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th>{isZh ? '方案' : 'Scheme'}</th>
+              <th>{isZh ? '是否修改 NS' : 'Change Nameservers?'}</th>
+              <th>{isZh ? '根域名（Apex）支持' : 'Apex Domain Support'}</th>
+              <th>{isZh ? 'Google Workspace 邮箱影响' : 'Gmail / Workspace Impact'}</th>
+              <th>{isZh ? '成本' : 'Cost'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DEPLOYMENT_SCHEMES.map((s) => (
+              <tr class:list={[{ 'is-recommended': s.id === 'cf-workers' }]}>
+                <td>
+                  <strong>{s.badge[locale]}</strong>
+                  <div class="dp-td-sub">{s.title[locale]}</div>
+                </td>
+                <td>{s.nsChangeRequired[locale]}</td>
+                <td>{s.apexSupport[locale]}</td>
+                <td>{s.gmailImpact[locale]}</td>
+                <td>{s.cost[locale]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- DETAILED SCHEMES -->
+    <section class="dp-section">
+      <h2>{isZh ? '分步落地操作指南' : 'Step-by-Step Deployment Playbooks'}</h2>
+      <div class="dp-scheme-list">
+        {DEPLOYMENT_SCHEMES.map((s) => (
+          <article class:list={['dp-scheme-card', { 'is-featured': s.id === 'cf-workers' }]}>
+            <div class="dp-scheme-head">
+              <span class="dp-badge">{s.badge[locale]}</span>
+              <h3>{s.title[locale]}</h3>
+              <p class="dp-verdict">{s.verdict[locale]}</p>
+              <p class="dp-summary">{s.summary[locale]}</p>
+            </div>
+
+            <div class="dp-scheme-body">
+              <div>
+                <h4>{isZh ? '实施步骤' : 'Implementation Steps'}</h4>
+                <ol class="dp-steps">
+                  {s.steps[locale].map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              </div>
+              <div class="dp-pros-cons">
+                <div>
+                  <h4>{isZh ? '核心优势' : 'Strengths'}</h4>
+                  <ul>
+                    {s.pros[locale].map((pro) => (
+                      <li>{pro}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <h4>{isZh ? '注意事项' : 'Caveats'}</h4>
+                  <ul>
+                    {s.caveats[locale].map((cav) => (
+                      <li>{cav}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- GOOGLE WORKSPACE EMAIL DNS CHECKLIST -->
+    <section class="dp-section">
+      <h2>{isZh ? '切换 Cloudflare NS 前必查：Google Workspace 邮件 DNS 保护清单' : 'Pre-Switch Checklist: Google Workspace Mail DNS Records to Replicate'}</h2>
+      <p class="dp-muted">
+        {isZh
+          ? '若采用方案 A（切换 Nameservers 到 Cloudflare），请务必先在 Cloudflare DNS 面板核对以下全部记录并保持 Proxy Status 为「仅 DNS（灰色云朵）」，然后再去 Squarespace 修改 Nameservers：'
+          : 'When choosing Scheme A (pointing Nameservers to Cloudflare), ensure every applicable record below is present in Cloudflare DNS as DNS Only (gray cloud) BEFORE updating Nameservers in Squarespace:'}
+      </p>
+      <div class="table-scroll">
+        <table class="dp-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Host / Name</th>
+              <th>Value / Target</th>
+              <th>Priority</th>
+              <th>Cloudflare Proxy</th>
+              <th>{isZh ? '用途说明' : 'Purpose'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {GOOGLE_WORKSPACE_DNS_CHECKLIST.map((r) => (
+              <tr>
+                <td><code>{r.type}</code></td>
+                <td><code>{r.host}</code></td>
+                <td><code class="dp-code-wrap">{r.value}</code></td>
+                <td class="tabular-nums">{r.priority}</td>
+                <td><span class="dp-dns-pill">{r.proxyStatus}</span></td>
+                <td>{r.purpose[locale]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- REPOSITORY READY CONFIG -->
+    <section class="dp-section dp-repo-box">
+      <h2>{isZh ? '本仓库已预置的部署配置' : 'Built-In Deployment Configuration in This Repository'}</h2>
+      <ul>
+        <li>
+          <code>wrangler.jsonc</code> —{' '}
+          {isZh
+            ? 'Cloudflare Workers Static Assets 静态资产配置（已启用 observability 日志与 traces 追踪、404-page 自定义缺省页与 auto-trailing-slash）。'
+            : 'Cloudflare Workers Static Assets config with observability logs & traces enabled, custom 404-page handling, and auto-trailing-slash.'}
+        </li>
+        <li>
+          <code>public/_headers</code> —{' '}
+          {isZh
+            ? '安全响应头（nosniff、DENY framing、Referrer-Policy）及 /_astro/* 强缓存规则，同时兼容 Cloudflare Workers 与 Cloudflare Pages。'
+            : 'Security headers and immutable asset caching compatible with both Cloudflare Workers Static Assets and Cloudflare Pages.'}
+        </li>
+        <li>
+          <code>PUBLIC_SITE_URL</code> —{' '}
+          {isZh
+            ? '部署时只需配置这一环境变量（如 https://your-domain.com），站点所有 canonical、hreflang、Open Graph、sitemap.xml 与 robots.txt 会自动对齐您的真实域名。'
+            : 'Set this single environment variable (e.g. `https://your-domain.com`) at build time to align all canonicals, hreflang alternates, Open Graph URLs, sitemap.xml, and robots.txt.'}
+        </li>
+      </ul>
+      <div class="dp-footer-links">
+        <a href={homeHref} class="dp-btn">{isZh ? '← 返回法语专题首页' : '← Back to Monograph Home'}</a>
+        <a href={editionsHref} class="dp-btn dp-btn-ghost">{isZh ? '查看五式排版方案' : 'View 5 Design Editions'}</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .deploy-page {
+    padding: clamp(2.5rem, 6vw, 4.5rem) 0 3rem;
+  }
+
+  .dp-container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding-inline: clamp(1.1rem, 4vw, 2.4rem);
+  }
+
+  .dp-hero {
+    max-width: 860px;
+    margin-bottom: 2.5rem;
+  }
+
+  .dp-eyebrow {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .dp-hero h1 {
+    font-size: clamp(1.85rem, 4vw, 3rem);
+    line-height: 1.24;
+    margin: 0 0 1rem;
+  }
+
+  .dp-lead {
+    color: var(--ink-muted);
+    font-size: 1.02rem;
+    margin: 0;
+  }
+
+  .dp-alerts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .dp-alert {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: 1.4rem;
+    border-left: 4px solid var(--ink);
+  }
+
+  .dp-alert.is-critical {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .dp-alert h2 {
+    font-size: 1.06rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .dp-alert p {
+    margin: 0;
+    font-size: 0.93rem;
+    color: var(--ink-muted);
+  }
+
+  .dp-section {
+    margin-bottom: 3.25rem;
+  }
+
+  .dp-section h2 {
+    font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+    margin: 0 0 1.15rem;
+  }
+
+  .dp-muted {
+    color: var(--ink-muted);
+    margin: 0 0 1.1rem;
+    font-size: 0.94rem;
+  }
+
+  .dp-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    font-size: 0.88rem;
+  }
+
+  .dp-table th,
+  .dp-table td {
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .dp-table th {
+    background: var(--bg-alt);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+
+  .dp-table tr.is-recommended {
+    background: var(--accent-soft);
+  }
+
+  .dp-td-sub {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    margin-top: 0.2rem;
+  }
+
+  .dp-code-wrap {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    display: inline-block;
+    min-width: 210px;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  .dp-dns-pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    white-space: nowrap;
+  }
+
+  .dp-scheme-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .dp-scheme-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: clamp(1.35rem, 3vw, 2rem);
+  }
+
+  .dp-scheme-card.is-featured {
+    border: 2px solid var(--accent);
+  }
+
+  .dp-badge {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.45rem;
+  }
+
+  .dp-scheme-head h3 {
+    font-size: 1.3rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .dp-verdict {
+    font-weight: 600;
+    margin: 0 0 0.55rem;
+    font-size: 0.96rem;
+  }
+
+  .dp-summary {
+    margin: 0 0 1.3rem;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .dp-scheme-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding-top: 1.15rem;
+    border-top: 1px dashed var(--rule);
+  }
+
+  @media (min-width: 860px) {
+    .dp-scheme-body {
+      grid-template-columns: 1.25fr 0.95fr;
+    }
+  }
+
+  .dp-scheme-body h4 {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin: 0 0 0.65rem;
+  }
+
+  .dp-steps,
+  .dp-pros-cons ul {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+  }
+
+  .dp-pros-cons {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+
+  .dp-repo-box {
+    border: 1px solid var(--ink);
+    background: var(--surface);
+    padding: clamp(1.4rem, 3vw, 2rem);
+  }
+
+  .dp-repo-box ul {
+    margin: 0 0 1.4rem;
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-size: 0.94rem;
+  }
+
+  .dp-repo-box code {
+    font-family: var(--font-mono);
+    background: var(--bg-alt);
+    padding: 0.1rem 0.4rem;
+    font-size: 0.84rem;
+  }
+
+  .dp-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .dp-btn {
+    padding: 0.65rem 1.2rem;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .dp-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .dp-btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+</style>

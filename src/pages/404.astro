@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CinnabarSeal from '../components/visuals/CinnabarSeal.astro';
+import { DEFAULT_EDITION } from '../config/site';
+import { getNotFoundSeo } from '../data/seo';
+
+const seo = getNotFoundSeo('zh');
+---
+
+<BaseLayout
+  locale="zh"
+  edition={DEFAULT_EDITION}
+  seo={seo}
+  currentPath="/"
+  showChapterNav={false}
+  activeSectionPage="not-found"
+>
+  <section class="nf-wrap" aria-labelledby="nf-title">
+    <div class="nf-card">
+      <CinnabarSeal chars={['回', '光', '返', '照']} size={64} variant="cinnabar" />
+      <p class="nf-code tabular-nums">404 · PATH NOT FOUND</p>
+      <h1 id="nf-title">迷途亦是归途 / Lost on the Mountain Path</h1>
+      <p class="nf-quote">「自性若迷，福何可救？回光返照，当下即是东山。」</p>
+      <p class="nf-desc">
+        您访问的页面不存在或已迁移。请返回首页品读五祖大满弘忍大师法语精解，或切换五套排版方案与英文版。<br />
+        The page you requested could not be found. Return to the main monograph in Chinese or English below.
+      </p>
+      <div class="nf-actions">
+        <a href="/" class="nf-btn nf-btn-primary">返回中文首页</a>
+        <a href="/en/" class="nf-btn">English Home</a>
+        <a href="/editions/" class="nf-btn">五式排版总览</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .nf-wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: clamp(4rem, 10vw, 7rem) 1.25rem;
+    text-align: center;
+  }
+
+  .nf-card {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    padding: clamp(2rem, 5vw, 3.5rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  .nf-code {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  .nf-card h1 {
+    font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+    margin: 0;
+  }
+
+  .nf-quote {
+    font-size: 1.08rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .nf-desc {
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+    margin: 0 0 0.75rem;
+    max-width: 54ch;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
+  }
+
+  .nf-btn {
+    padding: 0.62rem 1.15rem;
+    border: 1px solid var(--rule);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nf-btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+</style>

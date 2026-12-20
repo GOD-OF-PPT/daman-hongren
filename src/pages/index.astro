@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditionRenderer from '../components/editions/EditionRenderer.astro';
+import { DEFAULT_EDITION } from '../config/site';
+import { getHomeSeo } from '../data/seo';
+
+const locale = 'zh';
+const seo = getHomeSeo(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  edition={DEFAULT_EDITION}
+  seo={seo}
+  currentPath="/"
+  showChapterNav={true}
+  activeSectionPage="monograph"
+>
+  <EditionRenderer edition={DEFAULT_EDITION} locale={locale} />
+</BaseLayout>

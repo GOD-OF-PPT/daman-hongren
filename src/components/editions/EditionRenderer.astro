@@ -1,0 +1,21 @@
+---
+import type { EditionId, Locale } from '../../config/site';
+import EditionDongshan from './EditionDongshan.astro';
+import EditionStele from './EditionStele.astro';
+import EditionMist from './EditionMist.astro';
+import EditionSutra from './EditionSutra.astro';
+import EditionSwiss from './EditionSwiss.astro';
+
+interface Props {
+  edition: EditionId;
+  locale: Locale;
+}
+
+const { edition, locale } = Astro.props;
+---
+
+{edition === 'dongshan' && <EditionDongshan locale={locale} />}
+{edition === 'stele' && <EditionStele locale={locale} />}
+{edition === 'mist' && <EditionMist locale={locale} />}
+{edition === 'sutra' && <EditionSutra locale={locale} />}
+{edition === 'swiss' && <EditionSwiss locale={locale} />}

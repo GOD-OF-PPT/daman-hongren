@@ -1,0 +1,27 @@
+{
+  "name": "daman-hongren",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bilingual philosophical website centered on Fifth Chan Patriarch Daman Hongren's admonition in the Platform Sutra, featuring five complete typographic layout editions, rigorous TDK/SEO, and Cloudflare Workers Static Assets deployment.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "wrangler dev",
+    "check": "astro check",
+    "test": "vitest run",
+    "verify": "pnpm check && pnpm build && pnpm test",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:dry-run": "astro build && wrangler deploy --dry-run",
+    "assets:generate": "python3 scripts/generate-assets.py"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/jsdom": "^21.1.7",
+    "astro": "5.18.2",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.0",
+    "wrangler": "4.68.0"
+  }
+}

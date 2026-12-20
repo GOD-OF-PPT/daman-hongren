@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EditionsGalleryView from '../../../components/EditionsGalleryView.astro';
+import { DEFAULT_EDITION } from '../../../config/site';
+import { getEditionsGallerySeo } from '../../../data/seo';
+
+const locale = 'en';
+const seo = getEditionsGallerySeo(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  edition={DEFAULT_EDITION}
+  seo={seo}
+  currentPath="/en/editions/"
+  showChapterNav={false}
+  activeSectionPage="editions"
+>
+  <EditionsGalleryView locale={locale} />
+</BaseLayout>

@@ -1,0 +1,199 @@
+---
+import {
+  EDITION_ORDER,
+  getDeploymentHref,
+  getEditionHref,
+  getEditionsGalleryHref,
+  getSwitchLocaleHref,
+  SITE_META,
+  type EditionId,
+  type Locale,
+} from '../config/site';
+import { SITE_CONTENT } from '../data/content';
+import { EDITIONS } from '../data/editions';
+
+interface Props {
+  locale: Locale;
+  activeEdition: EditionId;
+  currentPath: string;
+}
+
+const { locale, activeEdition, currentPath } = Astro.props;
+const content = SITE_CONTENT[locale];
+const targetLocale: Locale = locale === 'zh' ? 'en' : 'zh';
+const switchLocaleHref = getSwitchLocaleHref(currentPath, targetLocale);
+const editionsGalleryHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-col footer-col-wide">
+      <div class="footer-eyebrow">
+        {locale === 'zh' ? '禅宗五祖 · 大满弘忍大师法语专题' : 'Fifth Chan Patriarch · Master Daman Hongren'}
+      </div>
+      <p class="footer-quote">
+        {locale === 'zh'
+          ? '「世人生死事大，汝等终日只求福田，不求出离生死苦海；自性若迷，福何可救？」'
+          : '“If your own true nature remains deluded, how could mere blessings ever save you?”'}
+      </p>
+      <p class="footer-note">{content.ui.colophonNote}</p>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">{locale === 'zh' ? '五式排版备选' : 'Five Design Editions'}</h2>
+      <ul class="footer-links">
+        {EDITION_ORDER.map((id) => {
+          const spec = EDITIONS[id];
+          return (
+            <li>
+              <a
+                href={getEditionHref(id, locale)}
+                class:list={[{ 'is-active': id === activeEdition }]}
+              >
+                {locale === 'zh' ? `${spec.numeralZh} · ${spec.name.zh}` : `${spec.numeralEn} · ${spec.name.en}`}
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a href={editionsGalleryHref} class="accent-link">
+            {content.ui.allEditionsCta} →
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h2 class="footer-heading">{locale === 'zh' ? '工程与部署' : 'Architecture & Docs'}</h2>
+      <ul class="footer-links">
+        <li>
+          <a href={deploymentHref}>{content.ui.deploymentCta}</a>
+        </li>
+        <li>
+          <a href={switchLocaleHref} data-lang-switch>
+            {locale === 'zh' ? 'Switch to English Edition (/en/)' : '切换至中文默认版 (/)'}
+          </a>
+        </li>
+        <li>
+          <a href={SITE_META.repoUrl} target="_blank" rel="noopener noreferrer">
+            GitHub: GOD-OF-PPT/daman-hongren ↗
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>
+      {locale === 'zh'
+        ? '默认中文版 · 支持中英双语 · Astro 静态架构 × Cloudflare Workers Static Assets'
+        : 'Default Chinese · Bilingual Switch · Astro SSG × Cloudflare Workers Static Assets'}
+    </span>
+    <span class="tabular-nums">601–674 CE · HUANGMEI EAST MOUNTAIN</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    background: var(--bg-alt);
+    color: var(--ink);
+    margin-top: 4rem;
+  }
+
+  .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 3.5rem clamp(1.25rem, 4vw, 2.5rem) 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2.25rem;
+  }
+
+  .footer-col-wide {
+    grid-column: span 1;
+  }
+
+  @media (min-width: 960px) {
+    .footer-inner {
+      grid-template-columns: 1.6fr 1.1fr 1fr;
+    }
+  }
+
+  .footer-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+  }
+
+  .footer-quote {
+    font-size: 1.08rem;
+    font-weight: 600;
+    margin: 0 0 0.85rem;
+    line-height: 1.7;
+  }
+
+  .footer-note {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .footer-heading {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 0.9rem;
+    font-weight: 600;
+  }
+
+  .footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+  }
+
+  .footer-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    transition: color 0.15s ease;
+  }
+
+  .footer-links a:hover,
+  .footer-links a.is-active {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .footer-links a.accent-link {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .footer-bottom {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1.15rem clamp(1.25rem, 4vw, 2.5rem) 2rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+</style>

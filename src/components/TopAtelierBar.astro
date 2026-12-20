@@ -1,0 +1,484 @@
+---
+import {
+  DEFAULT_EDITION,
+  EDITION_ORDER,
+  getDeploymentHref,
+  getEditionHref,
+  getEditionsGalleryHref,
+  getHomeHref,
+  getSwitchLocaleHref,
+  type EditionId,
+  type Locale,
+} from '../config/site';
+import { SITE_CONTENT } from '../data/content';
+import { EDITIONS } from '../data/editions';
+
+interface Props {
+  locale: Locale;
+  activeEdition: EditionId;
+  currentPath: string;
+  showChapterNav?: boolean;
+  activeSectionPage?: 'monograph' | 'editions' | 'deployment' | 'not-found';
+}
+
+const {
+  locale,
+  activeEdition,
+  currentPath,
+  showChapterNav = true,
+  activeSectionPage = 'monograph',
+} = Astro.props;
+
+const content = SITE_CONTENT[locale];
+const targetLocale: Locale = locale === 'zh' ? 'en' : 'zh';
+const switchLocaleHref = getSwitchLocaleHref(currentPath, targetLocale);
+const homeHref = getHomeHref(locale);
+const editionsGalleryHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+const currentEditionSpec = EDITIONS[activeEdition];
+
+const chapters = [
+  { href: '#origin', label: content.ui.navOrigin },
+  { href: '#exegesis', label: content.ui.navExegesis },
+  { href: '#master', label: content.ui.navMaster },
+  { href: '#modern', label: content.ui.navModern },
+  { href: '#growth', label: content.ui.navGrowth },
+];
+---
+
+<header class="atelier-header" data-edition-bar={activeEdition}>
+  <div class="atelier-inner">
+    <a class="brand-link" href={homeHref} aria-label={content.ui.siteTitleShort}>
+      <span class="brand-seal" aria-hidden="true">忍</span>
+      <span class="brand-text">
+        <strong>{locale === 'zh' ? '大满弘忍' : 'Daman Hongren'}</strong>
+        <small>{locale === 'zh' ? '东山法门 · 五祖偈句' : 'East Mountain Chan'}</small>
+      </span>
+    </a>
+
+    {showChapterNav && (
+      <nav class="chapter-nav" aria-label={locale === 'zh' ? '章节导航' : 'Chapter navigation'}>
+        {chapters.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+    )}
+
+    <div class="atelier-controls">
+      <details class="edition-dropdown">
+        <summary
+          class="control-pill"
+          aria-label={locale === 'zh' ? '切换五套网站设计排版方案' : 'Switch between five typographic design editions'}
+        >
+          <span class="pill-dot" style={`background:${currentEditionSpec.palette[3].hex}`} aria-hidden="true"></span>
+          <span class="pill-text">
+            {content.ui.editionLabel} · {locale === 'zh' ? currentEditionSpec.shortName.zh : currentEditionSpec.shortName.en}
+          </span>
+          <svg class="pill-caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </summary>
+        <div class="dropdown-panel" role="region" aria-label={locale === 'zh' ? '五套备选排版方案' : 'Five design alternatives'}>
+          <div class="dropdown-head">
+            <span>{locale === 'zh' ? '五式排版备选（实时切换）' : '5 Live Design Editions'}</span>
+            <a href={editionsGalleryHref} class="gallery-link">
+              {locale === 'zh' ? '对比总览 →' : 'Compare All →'}
+            </a>
+          </div>
+          <ul class="edition-list">
+            {EDITION_ORDER.map((id) => {
+              const spec = EDITIONS[id];
+              const isCurrent = activeSectionPage === 'monograph' && id === activeEdition;
+              const href = getEditionHref(id, locale);
+              return (
+                <li>
+                  <a
+                    href={href}
+                    class:list={['edition-option', { 'is-active': isCurrent }]}
+                    aria-current={isCurrent ? 'page' : undefined}
+                  >
+                    <span class="opt-swatches" aria-hidden="true">
+                      <i style={`background:${spec.palette[0].hex}`}></i>
+                      <i style={`background:${spec.palette[3].hex}`}></i>
+                    </span>
+                    <span class="opt-meta">
+                      <strong>
+                        {locale === 'zh' ? `${spec.numeralZh} · ${spec.name.zh}` : `${spec.numeralEn} · ${spec.name.en}`}
+                        {id === DEFAULT_EDITION && (
+                          <em class="default-tag">{locale === 'zh' ? '默认' : 'Default'}</em>
+                        )}
+                      </strong>
+                      <small>{spec.subtitle[locale]}</small>
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </details>
+
+      <a
+        href={editionsGalleryHref}
+        class:list={['utility-link', { 'is-active': activeSectionPage === 'editions' }]}
+        aria-current={activeSectionPage === 'editions' ? 'page' : undefined}
+      >
+        {locale === 'zh' ? '五式总览' : '5 Editions'}
+      </a>
+
+      <a
+        href={deploymentHref}
+        class:list={['utility-link', { 'is-active': activeSectionPage === 'deployment' }]}
+        aria-current={activeSectionPage === 'deployment' ? 'page' : undefined}
+      >
+        {locale === 'zh' ? '部署方案' : 'Deploy'}
+      </a>
+
+      <a
+        href={switchLocaleHref}
+        class="lang-switch"
+        data-lang-switch
+        lang={targetLocale === 'zh' ? 'zh-CN' : 'en'}
+        hreflang={targetLocale === 'zh' ? 'zh-CN' : 'en'}
+        aria-label={content.ui.switchLangLabel}
+      >
+        {content.ui.switchLangShort}
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Preserve current section hash when toggling Chinese / English, and close edition dropdown on outside click
+  const langLinks = document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]');
+  langLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      if (window.location.hash && !link.href.includes('#')) {
+        link.href = `${link.getAttribute('href')}${window.location.hash}`;
+      }
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    document.querySelectorAll<HTMLDetailsElement>('.edition-dropdown[open]').forEach((el) => {
+      if (target && !el.contains(target)) {
+        el.removeAttribute('open');
+      }
+    });
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll<HTMLDetailsElement>('.edition-dropdown[open]').forEach((el) => {
+        el.removeAttribute('open');
+      });
+    }
+  });
+</script>
+
+<style>
+  .atelier-header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-sans);
+  }
+
+  .atelier-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0.65rem clamp(1rem, 3vw, 2.2rem);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .brand-seal {
+    width: 2rem;
+    height: 2rem;
+    display: inline-grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-family: var(--font-serif-zh);
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: var(--radius);
+    letter-spacing: 0;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .brand-text strong {
+    font-family: var(--font-serif-zh);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .brand-text small {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .chapter-nav {
+    display: none;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .chapter-nav a {
+    text-decoration: none;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.16s ease, border-color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .chapter-nav a:hover {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .atelier-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+  }
+
+  .edition-dropdown {
+    position: relative;
+  }
+
+  .control-pill {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.72rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.8rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .control-pill::-webkit-details-marker {
+    display: none;
+  }
+
+  .control-pill:hover {
+    border-color: var(--accent);
+  }
+
+  .pill-dot {
+    width: 0.52rem;
+    height: 0.52rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pill-caret {
+    font-size: 0.7rem;
+    opacity: 0.75;
+  }
+
+  .dropdown-panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.5rem);
+    width: min(360px, calc(100vw - 2rem));
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.16);
+    padding: 0.75rem;
+    z-index: 120;
+    overscroll-behavior: contain;
+  }
+
+  .dropdown-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.15rem 0.35rem 0.6rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .gallery-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .gallery-link:hover {
+    text-decoration: underline;
+  }
+
+  .edition-list {
+    list-style: none;
+    margin: 0.45rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .edition-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.52rem 0.55rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .edition-option:hover {
+    background: var(--accent-soft);
+  }
+
+  .edition-option.is-active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .opt-swatches {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .opt-swatches i {
+    display: block;
+    width: 1rem;
+    height: 0.52rem;
+    border: 1px solid var(--rule);
+  }
+
+  .opt-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    min-width: 0;
+  }
+
+  .opt-meta strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .opt-meta small {
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .default-tag {
+    font-style: normal;
+    font-size: 0.66rem;
+    padding: 0.05rem 0.36rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 2px;
+  }
+
+  .utility-link {
+    display: none;
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-decoration: none;
+    padding: 0.36rem 0.55rem;
+    border-radius: var(--radius);
+    white-space: nowrap;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .utility-link:hover,
+  .utility-link.is-active {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.6rem;
+    padding: 0.38rem 0.68rem;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    color: var(--ink);
+    background: transparent;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .lang-switch:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  @media (min-width: 768px) {
+    .utility-link {
+      display: inline-flex;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .chapter-nav {
+      display: flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .brand-text small {
+      display: none;
+    }
+
+    .pill-text {
+      max-width: 8.5rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+</style>

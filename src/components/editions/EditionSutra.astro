@@ -1,0 +1,801 @@
+---
+import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { SITE_CONTENT } from '../../data/content';
+import CinnabarSeal from '../visuals/CinnabarSeal.astro';
+import InteractiveMirrors from '../InteractiveMirrors.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = SITE_CONTENT[locale];
+const editionsHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+---
+
+<div class="edition-sutra">
+  <div class="su-outer">
+    <!-- WOODBLOCK DOUBLE-BORDER FOLIO SHELL (四周双栏) -->
+    <div class="su-folio-border">
+      <div class="su-folio-inner">
+        <!-- Running Woodblock Header with Classical Fish-Tail (鱼尾) Mark -->
+        <div class="su-running-bar">
+          <span>{locale === 'zh' ? '六祖大师法宝坛经 · 行由品第一' : 'PLATFORM SUTRA · CHAPTER I'}</span>
+          <span class="su-fishtail" aria-hidden="true">❖ 东山法门经折对读本 ❖</span>
+          <span class="tabular-nums">601–674 CE</span>
+        </div>
+
+        <!-- HERO CONCERTINA LEAF -->
+        <section class="su-hero" aria-labelledby="sutra-hero-title">
+          <div class="su-hero-top">
+            <span class="su-rubric">{c.hero.eyebrow}</span>
+            <h1 id="sutra-hero-title" class="su-h1">{c.hero.headline}</h1>
+            <p class="su-hero-lead">{c.hero.lead}</p>
+          </div>
+          <div class="su-hero-stamp">
+            <CinnabarSeal chars={c.hero.sealSecondary} size={64} variant="ochre" />
+          </div>
+        </section>
+
+        <!-- DUAL-PANE PARALLEL SCHOLAR'S DESK (Sticky Left Sutra + Scrolling Right Commentary) -->
+        <div class="su-desk">
+          <aside class="su-left-pane" aria-label={locale === 'zh' ? '原典四句常驻对照栏' : 'Pinned primary sutra text'}>
+            <div class="su-sticky-sutra">
+              <div class="su-pane-head">
+                <span>{locale === 'zh' ? '经文原典（常驻对读）' : 'PRIMARY TEXT (PINNED)'}</span>
+                <small>{locale === 'zh' ? '点击直达疏解' : 'Jump to clause'}</small>
+              </div>
+
+              <ol class="su-pinned-clauses">
+                {c.exegesis.clauses.map((cl, i) => (
+                  <li>
+                    <a href={`#${cl.id}`}>
+                      <span class="su-cl-num">0{i + 1}</span>
+                      <div>
+                        <strong lang="zh-CN">{cl.originalZh}</strong>
+                        {locale === 'en' && <small>{cl.clauseText}</small>}
+                      </div>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+
+              <div class="su-left-note">
+                <span class="su-rubric">{locale === 'zh' ? '《最上乘论》心要' : 'Zuishangcheng Lun'}</span>
+                <p>{c.master.treatiseQuote}</p>
+              </div>
+
+              <nav class="su-left-toc" aria-label={locale === 'zh' ? '经折卷目' : 'Commentary chapters'}>
+                <a href="#origin">壹 · {c.ui.navOrigin}</a>
+                <a href="#exegesis">贰 · {c.ui.navExegesis}</a>
+                <a href="#master">叁 · {c.ui.navMaster}</a>
+                <a href="#modern">肆 · {c.ui.navModern}</a>
+                <a href="#growth">伍 · {c.ui.navGrowth}</a>
+                <a href="#faq">陆 · {c.ui.navFaq}</a>
+              </nav>
+            </div>
+          </aside>
+
+          <div class="su-right-commentary">
+            <!-- 01 ORIGIN -->
+            <section id="origin" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.origin.chapterLabel}</span>
+                <h2>{c.origin.title}</h2>
+                <p class="su-epigraph">{c.origin.epigraph}</p>
+              </div>
+              {c.origin.paragraphs.map((p) => (
+                <p class="su-para">{p}</p>
+              ))}
+              <div class="su-gloss-box">
+                <strong>{c.origin.marginaliaTitle}：</strong>
+                <span>{c.origin.marginaliaBody}</span>
+              </div>
+              <div class="su-double-verse">
+                <h3>{c.origin.dialogueBox.heading}</h3>
+                <p class="su-muted">{c.origin.dialogueBox.context}</p>
+                <div class="su-verse-cols">
+                  <div>
+                    <span class="su-rubric">{c.origin.dialogueBox.shenxiuLabel}</span>
+                    <blockquote>{c.origin.dialogueBox.shenxiuVerse}</blockquote>
+                  </div>
+                  <div>
+                    <span class="su-rubric">{c.origin.dialogueBox.huinengLabel}</span>
+                    <blockquote>{c.origin.dialogueBox.huinengVerse}</blockquote>
+                  </div>
+                </div>
+                <p class="su-muted">{c.origin.dialogueBox.takeaway}</p>
+              </div>
+            </section>
+
+            <!-- 02 EXEGESIS -->
+            <section id="exegesis" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.exegesis.chapterLabel}</span>
+                <h2>{c.exegesis.title}</h2>
+                <p class="su-muted">{c.exegesis.intro}</p>
+              </div>
+
+              <div class="su-exegesis-list">
+                {c.exegesis.clauses.map((cl) => (
+                  <article class="su-clause-folio" id={cl.id}>
+                    <header>
+                      <span class="su-rubric">{cl.index} · {cl.conceptTag}</span>
+                      <h3>{cl.clauseText}</h3>
+                      <small>{cl.pinyinOrGloss}</small>
+                    </header>
+                    <p class="su-lead-line">{cl.headline}</p>
+                    <p class="su-para">{cl.commentary}</p>
+                    <div class="su-term-line">
+                      <strong>〔{cl.keyTerm}〕</strong> {cl.keyTermMeaning}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <h3 class="su-sub">{c.exegesis.matrixTitle}</h3>
+              <p class="su-muted">{c.exegesis.matrixSubtitle}</p>
+              <div class="table-scroll">
+                <table class="su-table">
+                  <thead>
+                    <tr>
+                      <th>{c.ui.dimensionLabel}</th>
+                      <th>{c.ui.meritColumnLabel}</th>
+                      <th>{c.ui.natureColumnLabel}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {c.exegesis.comparisonRows.map((r) => (
+                      <tr>
+                        <td><strong>{r.dimension}</strong></td>
+                        <td>{r.meritSeeking}</td>
+                        <td class="su-td-hl">{r.selfNature}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <!-- 03 MASTER -->
+            <section id="master" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.master.chapterLabel} · {c.master.lifespan}</span>
+                <h2>{c.master.title}</h2>
+                <p class="su-muted">{c.master.intro}</p>
+              </div>
+
+              <dl class="su-chronicle">
+                {c.master.timeline.map((ev) => (
+                  <div class="su-chron-item">
+                    <dt class="tabular-nums">{ev.year}</dt>
+                    <dd>
+                      <strong>{ev.title}</strong>
+                      <p>{ev.detail}</p>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div class="su-gloss-box">
+                <span class="su-rubric">{c.master.treatiseTitle}</span>
+                <p>{c.master.treatiseCommentary}</p>
+              </div>
+
+              <div class="su-pillars">
+                {c.master.innovations.map((inv) => (
+                  <article class="su-pillar">
+                    <span class="su-rubric">{inv.code} · {inv.classicalRef}</span>
+                    <h3>{inv.title}</h3>
+                    <p>{inv.description}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <!-- 04 MODERN -->
+            <section id="modern" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.modern.chapterLabel}</span>
+                <h2>{c.modern.title}</h2>
+                <p class="su-muted">{c.modern.intro}</p>
+              </div>
+
+              <div class="su-modern-stack">
+                {c.modern.diagnoses.map((d) => (
+                  <article class="su-modern-folio">
+                    <span class="su-rubric">{d.numeral} · {d.tag}</span>
+                    <h3>{d.title}</h3>
+                    <p class="su-muted"><strong>{c.ui.illusionLabel}：</strong>{d.illusion}</p>
+                    <p class="su-para">{d.diagnosis}</p>
+                    <div class="su-term-line">
+                      <strong>〔{c.ui.awakeningLabel}〕</strong> {d.awakeningShift}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <!-- 05 GROWTH -->
+            <section id="growth" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.growth.chapterLabel}</span>
+                <h2>{c.growth.title}</h2>
+                <p class="su-muted">{c.growth.intro}</p>
+              </div>
+
+              <div class="su-ordering">
+                <span class="su-rubric">{c.growth.orderingPrinciple.badge}</span>
+                <h3>{c.growth.orderingPrinciple.title}</h3>
+                <p class="su-formula">{c.growth.orderingPrinciple.formula}</p>
+                {c.growth.orderingPrinciple.paragraphs.map((p) => (
+                  <p class="su-para">{p}</p>
+                ))}
+              </div>
+
+              <h3 class="su-sub">{c.growth.stagesTitle}</h3>
+              <div class="su-stages">
+                {c.growth.stages.map((st) => (
+                  <article class="su-stage-card">
+                    <div class="su-stage-top">
+                      <span class="su-rubric">{st.step}</span>
+                      <span class="su-stamp-inline">{st.chineseSeal}</span>
+                    </div>
+                    <h4>{st.title}</h4>
+                    <p class="su-lead-line">{st.subtitle}</p>
+                    <p class="su-para">{st.narrative}</p>
+                    <div class="su-term-line">
+                      <strong>〔{c.ui.practiceLabel}〕</strong> {st.practiceCue}
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div class="su-mirrors-box">
+                <InteractiveMirrors
+                  locale={locale}
+                  title={c.growth.mirrorsTitle}
+                  intro={c.growth.mirrorsIntro}
+                  mirrors={c.growth.mirrors}
+                  fullQuote={c.hero.fullQuote}
+                  citation={c.hero.sourceCitation}
+                  copyBtnLabel={c.ui.copyQuoteBtn}
+                  copyDoneLabel={c.ui.copyQuoteDone}
+                  instanceId="sutra-mirrors"
+                />
+              </div>
+            </section>
+
+            <!-- 06 FAQ -->
+            <section id="faq" class="su-leaf">
+              <div class="su-leaf-head">
+                <span class="su-rubric">{c.faq.chapterLabel}</span>
+                <h2>{c.faq.title}</h2>
+              </div>
+              <div class="su-faq-grid">
+                {c.faq.items.map((item) => (
+                  <article class="su-clause-folio">
+                    <h3>{item.question}</h3>
+                    <p class="su-para">{item.answer}</p>
+                  </article>
+                ))}
+              </div>
+
+              <div class="su-footer-actions">
+                <a href={editionsHref} class="su-btn">{c.ui.allEditionsCta} →</a>
+                <a href={deploymentHref} class="su-btn su-btn-alt">{c.ui.deploymentCta} →</a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .edition-sutra {
+    background: #efe5d2;
+    color: #241a13;
+    padding: clamp(1.25rem, 3vw, 2.5rem) 0;
+  }
+
+  .su-outer {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-inline: clamp(0.85rem, 3vw, 2rem);
+  }
+
+  /* Traditional Woodblock Double-Border Frame (四周双栏) */
+  .su-folio-border {
+    border: 2.5px solid #241a13;
+    padding: 5px;
+    background: #f9f4e9;
+  }
+
+  .su-folio-inner {
+    border: 1px solid #966233;
+  }
+
+  .su-running-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.7rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 2px double #966233;
+    background: #efe5d2;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: #665341;
+  }
+
+  .su-fishtail {
+    font-family: var(--font-serif-zh);
+    font-weight: 700;
+    color: #966233;
+    letter-spacing: 0.2em;
+  }
+
+  .su-hero {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding: clamp(1.8rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 2.5rem);
+    border-bottom: 2px double #966233;
+  }
+
+  @media (min-width: 820px) {
+    .su-hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .su-rubric {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #966233;
+    margin-bottom: 0.45rem;
+  }
+
+  .su-h1 {
+    font-size: clamp(1.9rem, 3.8vw, 3.1rem);
+    line-height: 1.25;
+    margin: 0 0 0.85rem;
+  }
+
+  .su-hero-lead {
+    margin: 0;
+    color: #5b4938;
+    max-width: 70ch;
+  }
+
+  /* Dual-Pane Parallel Scholar's Desk */
+  .su-desk {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 1024px) {
+    .su-desk {
+      grid-template-columns: 350px minmax(0, 1fr);
+    }
+  }
+
+  .su-left-pane {
+    background: #f3ead8;
+    border-bottom: 2px double #966233;
+    padding: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .su-left-pane {
+      border-bottom: none;
+      border-right: 2px double #966233;
+    }
+  }
+
+  .su-sticky-sutra {
+    position: sticky;
+    top: 5.2rem;
+  }
+
+  .su-pane-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #b89872;
+    margin-bottom: 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: #966233;
+    font-weight: 700;
+  }
+
+  .su-pane-head small {
+    font-weight: 400;
+    color: #665341;
+  }
+
+  .su-pinned-clauses {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .su-pinned-clauses a {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem 0.85rem;
+    background: #f9f4e9;
+    border: 1px solid #c7ad8a;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .su-pinned-clauses a:hover {
+    border-color: #966233;
+    background: #ffffff;
+  }
+
+  .su-cl-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: #966233;
+    font-weight: 700;
+    padding-top: 0.15rem;
+  }
+
+  .su-pinned-clauses strong {
+    display: block;
+    font-size: 1.02rem;
+    line-height: 1.5;
+  }
+
+  .su-pinned-clauses small {
+    display: block;
+    font-size: 0.78rem;
+    color: #665341;
+    margin-top: 0.25rem;
+    line-height: 1.45;
+  }
+
+  .su-left-note {
+    padding: 0.9rem 1rem;
+    border-left: 3px solid #966233;
+    background: #f9f4e9;
+    margin-bottom: 1.25rem;
+    font-size: 0.84rem;
+    color: #554332;
+  }
+
+  .su-left-note p {
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .su-left-toc {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+
+  .su-left-toc a {
+    padding: 0.38rem 0.5rem;
+    border: 1px solid #cbb493;
+    text-decoration: none;
+    color: #4f3d2d;
+    background: #f9f4e9;
+  }
+
+  .su-left-toc a:hover {
+    background: #966233;
+    color: #f9f4e9;
+    border-color: #966233;
+  }
+
+  /* Right Commentary Concertina Leaves */
+  .su-right-commentary {
+    min-width: 0;
+  }
+
+  .su-leaf {
+    padding: clamp(1.6rem, 3.5vw, 2.75rem);
+    border-bottom: 2px double #b89872;
+  }
+
+  .su-leaf:last-child {
+    border-bottom: none;
+  }
+
+  .su-leaf-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .su-leaf-head h2 {
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+    margin: 0 0 0.5rem;
+    line-height: 1.32;
+  }
+
+  .su-epigraph {
+    color: #966233;
+    margin: 0;
+  }
+
+  .su-para {
+    margin: 0 0 1.05rem;
+    font-size: 1rem;
+    color: #2f231a;
+  }
+
+  .su-muted {
+    color: #665341;
+    font-size: 0.94rem;
+    margin: 0 0 1rem;
+  }
+
+  .su-gloss-box {
+    border: 1px solid #c7ad8a;
+    background: #f3ead8;
+    padding: 1rem 1.2rem;
+    margin: 1.35rem 0;
+    font-size: 0.92rem;
+  }
+
+  .su-double-verse {
+    border: 1px solid #966233;
+    padding: 1.35rem;
+    background: #fcf9f2;
+  }
+
+  .su-double-verse h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1.12rem;
+  }
+
+  .su-verse-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin: 0.9rem 0;
+  }
+
+  .su-verse-cols > div {
+    border: 1px solid #d4bfa0;
+    background: #f9f4e9;
+    padding: 1rem;
+  }
+
+  .su-verse-cols blockquote {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .su-exegesis-list,
+  .su-modern-stack,
+  .su-stages,
+  .su-faq-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .su-clause-folio,
+  .su-modern-folio,
+  .su-stage-card {
+    border: 1px solid #c7ad8a;
+    background: #fcf9f2;
+    padding: 1.35rem;
+  }
+
+  .su-clause-folio h3,
+  .su-modern-folio h3,
+  .su-stage-card h4 {
+    font-size: 1.14rem;
+    margin: 0 0 0.35rem;
+  }
+
+  .su-clause-folio small {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: #665341;
+    margin-bottom: 0.65rem;
+  }
+
+  .su-lead-line {
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+  }
+
+  .su-term-line {
+    font-size: 0.88rem;
+    color: #554332;
+    padding-top: 0.7rem;
+    border-top: 1px dashed #c7ad8a;
+  }
+
+  .su-term-line strong {
+    color: #966233;
+  }
+
+  .su-sub {
+    font-size: 1.2rem;
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  .su-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #966233;
+    background: #fcf9f2;
+    font-size: 0.9rem;
+  }
+
+  .su-table th,
+  .su-table td {
+    border: 1px solid #cbb493;
+    padding: 0.85rem 0.95rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .su-table th {
+    background: #efe5d2;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+  }
+
+  .su-td-hl {
+    background: rgba(150, 98, 51, 0.09);
+  }
+
+  .su-chronicle {
+    margin: 0 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .su-chron-item {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px dashed #cbb493;
+  }
+
+  @media (max-width: 560px) {
+    .su-chron-item {
+      grid-template-columns: 1fr;
+      gap: 0.25rem;
+    }
+  }
+
+  .su-chron-item dt {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: #966233;
+    font-size: 0.86rem;
+  }
+
+  .su-chron-item dd {
+    margin: 0;
+  }
+
+  .su-chron-item dd p {
+    margin: 0.25rem 0 0;
+    color: #554332;
+    font-size: 0.93rem;
+  }
+
+  .su-pillars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .su-pillar {
+    border: 1px solid #c7ad8a;
+    background: #fcf9f2;
+    padding: 1.1rem;
+  }
+
+  .su-pillar h3 {
+    font-size: 0.98rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .su-pillar p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #554332;
+  }
+
+  .su-ordering {
+    border: 2px solid #966233;
+    background: #fcf9f2;
+    padding: 1.5rem;
+    margin-bottom: 1.65rem;
+  }
+
+  .su-ordering h3 {
+    margin: 0 0 0.65rem;
+    font-size: 1.22rem;
+  }
+
+  .su-formula {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    color: #966233;
+    padding: 0.65rem 0.9rem;
+    background: #f3ead8;
+    border-left: 3px solid #966233;
+  }
+
+  .su-stage-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .su-stamp-inline {
+    border: 1px solid #966233;
+    color: #966233;
+    padding: 0.1rem 0.45rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  .su-mirrors-box {
+    margin-top: 1.5rem;
+  }
+
+  .su-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .su-btn {
+    padding: 0.68rem 1.2rem;
+    background: #966233;
+    color: #f9f4e9;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid #966233;
+  }
+
+  .su-btn:hover {
+    background: #241a13;
+    border-color: #241a13;
+  }
+
+  .su-btn-alt {
+    background: transparent;
+    color: #241a13;
+    border-color: #241a13;
+  }
+
+  .su-btn-alt:hover {
+    background: #241a13;
+    color: #f9f4e9;
+  }
+</style>

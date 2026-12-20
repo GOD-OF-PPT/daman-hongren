@@ -1,0 +1,792 @@
+---
+import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { SITE_CONTENT } from '../../data/content';
+import CinnabarSeal from '../visuals/CinnabarSeal.astro';
+import InteractiveMirrors from '../InteractiveMirrors.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = SITE_CONTENT[locale];
+const editionsHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+---
+
+<div class="edition-swiss">
+  <!-- HERO: Avant-Garde Swiss Exhibition Poster Grid -->
+  <section class="sw-hero" aria-labelledby="swiss-hero-title">
+    <div class="sw-meta-strip">
+      <span>EXHIBITION 05 // AWAKENING MANIFESTO</span>
+      <span>{c.hero.eyebrow}</span>
+      <span class="tabular-nums">HUANGMEI · 601–674 CE</span>
+    </div>
+
+    <div class="sw-hero-grid">
+      <div class="sw-hero-title-cell">
+        <span class="sw-signal-tag">{locale === 'zh' ? '直指人心 · 破迷显性' : 'DIRECT POINTING · RADICAL CLARITY'}</span>
+        <h1 id="swiss-hero-title" class="sw-h1">{c.hero.headline}</h1>
+        <p class="sw-hero-sub">{c.hero.fullQuote}</p>
+      </div>
+      <div class="sw-hero-side-cell">
+        <div class="sw-side-top">
+          <CinnabarSeal chars={c.hero.sealPrimary} size={62} variant="signal" />
+          <p class="sw-cite">{c.hero.sourceCitation}</p>
+        </div>
+        <p class="sw-lead">{c.hero.lead}</p>
+        <div class="sw-actions">
+          <a href="#origin" class="sw-btn">{c.ui.scrollPrompt} ↓</a>
+          <a href={editionsHref} class="sw-btn sw-btn-ghost">{c.ui.allEditionsCta}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-bleed 4-Clause Horizontal Index Strip -->
+    <div class="sw-clause-strip">
+      {c.exegesis.clauses.map((cl, idx) => (
+        <a href={`#${cl.id}`} class="sw-strip-cell">
+          <span class="sw-strip-num tabular-nums">0{idx + 1}</span>
+          <strong>{cl.originalZh}</strong>
+          <small>{cl.conceptTag}</small>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 01 ORIGIN -->
+  <section id="origin" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">01</span>
+      <div>
+        <small>{c.origin.chapterLabel}</small>
+        <h2>{c.origin.title}</h2>
+      </div>
+    </div>
+
+    <div class="sw-grid-2">
+      <div class="sw-cell">
+        <p class="sw-epigraph">{c.origin.epigraph}</p>
+        {c.origin.paragraphs.map((p) => (
+          <p class="sw-body">{p}</p>
+        ))}
+        <div class="sw-note-bar">
+          <strong>{c.origin.marginaliaTitle} // </strong>
+          <span>{c.origin.marginaliaBody}</span>
+        </div>
+      </div>
+      <div class="sw-cell sw-cell-dark">
+        <span class="sw-signal-tag">{c.origin.dialogueBox.heading}</span>
+        <p class="sw-dark-muted">{c.origin.dialogueBox.context}</p>
+        <div class="sw-versus">
+          <div class="sw-v-item">
+            <small>{c.origin.dialogueBox.shenxiuLabel}</small>
+            <blockquote>{c.origin.dialogueBox.shenxiuVerse}</blockquote>
+          </div>
+          <div class="sw-v-item is-signal">
+            <small>{c.origin.dialogueBox.huinengLabel}</small>
+            <blockquote>{c.origin.dialogueBox.huinengVerse}</blockquote>
+          </div>
+        </div>
+        <p class="sw-dark-muted">{c.origin.dialogueBox.takeaway}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 EXEGESIS + INVERTED BLACK/WHITE SPLIT (Conditioned Merit vs. Awakened Self-Nature) -->
+  <section id="exegesis" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">02</span>
+      <div>
+        <small>{c.exegesis.chapterLabel}</small>
+        <h2>{c.exegesis.title}</h2>
+        <p class="sw-sublead">{c.exegesis.intro}</p>
+      </div>
+    </div>
+
+    <div class="sw-grid-4">
+      {c.exegesis.clauses.map((cl, idx) => (
+        <article class="sw-cell" id={cl.id}>
+          <div class="sw-cell-head">
+            <span class="sw-red-num tabular-nums">0{idx + 1}</span>
+            <span>{cl.conceptTag}</span>
+          </div>
+          <h3>{cl.clauseText}</h3>
+          <p class="sw-mono-sm">{cl.pinyinOrGloss}</p>
+          <p class="sw-strong">{cl.headline}</p>
+          <p class="sw-body">{cl.commentary}</p>
+          <div class="sw-key-bar">
+            <strong>{cl.keyTerm}</strong> — {cl.keyTermMeaning}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- DRAMATIC INVERTED SPLIT: WHITE (Conditioned Merit) VS. CARBON BLACK (Self-Nature) -->
+    <div class="sw-split-contrast">
+      <div class="sw-split-col sw-split-white">
+        <span class="sw-mono-kicker">OUTWARD // CONDITIONED</span>
+        <h3>{c.ui.meritColumnLabel}</h3>
+        <ul>
+          {c.exegesis.comparisonRows.map((row) => (
+            <li>
+              <strong>{row.dimension}</strong>
+              <p>{row.meritSeeking}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="sw-split-col sw-split-black">
+        <span class="sw-mono-kicker is-red">INWARD // UNCONDITIONED</span>
+        <h3>{c.ui.natureColumnLabel}</h3>
+        <ul>
+          {c.exegesis.comparisonRows.map((row) => (
+            <li>
+              <strong>{row.dimension}</strong>
+              <p>{row.selfNature}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 MASTER HONGREN -->
+  <section id="master" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">03</span>
+      <div>
+        <small>{c.master.chapterLabel} // {c.master.lifespan}</small>
+        <h2>{c.master.title}</h2>
+        <p class="sw-sublead">{c.master.intro}</p>
+      </div>
+    </div>
+
+    <div class="sw-timeline-strip">
+      {c.master.timeline.map((ev) => (
+        <article class="sw-cell">
+          <span class="sw-red-num tabular-nums">{ev.year}</span>
+          <h3>{ev.title}</h3>
+          <p class="sw-body">{ev.detail}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="sw-treatise-banner">
+      <span class="sw-signal-tag">{c.master.treatiseTitle}</span>
+      <blockquote>{c.master.treatiseQuote}</blockquote>
+      <p>{c.master.treatiseCommentary}</p>
+    </div>
+
+    <div class="sw-grid-3">
+      {c.master.innovations.map((inv) => (
+        <article class="sw-cell">
+          <span class="sw-mono-sm">{inv.code} · {inv.classicalRef}</span>
+          <h3>{inv.title}</h3>
+          <p class="sw-body">{inv.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 04 MODERN RELEVANCE -->
+  <section id="modern" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">04</span>
+      <div>
+        <small>{c.modern.chapterLabel}</small>
+        <h2>{c.modern.title}</h2>
+        <p class="sw-sublead">{c.modern.intro}</p>
+      </div>
+    </div>
+
+    <div class="sw-grid-2">
+      {c.modern.diagnoses.map((d) => (
+        <article class="sw-cell">
+          <div class="sw-cell-head">
+            <span class="sw-red-num">{d.numeral}</span>
+            <span>{d.tag}</span>
+          </div>
+          <h3>{d.title}</h3>
+          <p class="sw-mono-sm"><strong>{c.ui.illusionLabel}:</strong> {d.illusion}</p>
+          <p class="sw-body">{d.diagnosis}</p>
+          <div class="sw-key-bar is-signal">
+            <strong>{c.ui.awakeningLabel}</strong> — {d.awakeningShift}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 05 PERSONAL DEVELOPMENT & AWAKENING -->
+  <section id="growth" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">05</span>
+      <div>
+        <small>{c.growth.chapterLabel}</small>
+        <h2>{c.growth.title}</h2>
+        <p class="sw-sublead">{c.growth.intro}</p>
+      </div>
+    </div>
+
+    <div class="sw-manifesto-black">
+      <span class="sw-signal-tag">{c.growth.orderingPrinciple.badge}</span>
+      <h3>{c.growth.orderingPrinciple.title}</h3>
+      <p class="sw-formula-red">{c.growth.orderingPrinciple.formula}</p>
+      <div class="sw-manifesto-cols">
+        {c.growth.orderingPrinciple.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </div>
+
+    <div class="sw-grid-2">
+      {c.growth.stages.map((st) => (
+        <article class="sw-cell">
+          <div class="sw-cell-head">
+            <span class="sw-red-num">{st.step}</span>
+            <span class="sw-stamp-sq">{st.chineseSeal}</span>
+          </div>
+          <h4>{st.title}</h4>
+          <p class="sw-strong">{st.subtitle}</p>
+          <p class="sw-body">{st.narrative}</p>
+          <div class="sw-key-bar">
+            <strong>{c.ui.practiceLabel}:</strong> {st.practiceCue}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="sw-mirrors-pad">
+      <InteractiveMirrors
+        locale={locale}
+        title={c.growth.mirrorsTitle}
+        intro={c.growth.mirrorsIntro}
+        mirrors={c.growth.mirrors}
+        fullQuote={c.hero.fullQuote}
+        citation={c.hero.sourceCitation}
+        copyBtnLabel={c.ui.copyQuoteBtn}
+        copyDoneLabel={c.ui.copyQuoteDone}
+        instanceId="swiss-mirrors"
+      />
+    </div>
+  </section>
+
+  <!-- 06 FAQ -->
+  <section id="faq" class="sw-band">
+    <div class="sw-band-label">
+      <span class="sw-big-index tabular-nums">06</span>
+      <div>
+        <small>{c.faq.chapterLabel}</small>
+        <h2>{c.faq.title}</h2>
+      </div>
+    </div>
+    <div class="sw-grid-3">
+      {c.faq.items.map((item) => (
+        <article class="sw-cell">
+          <h3>{item.question}</h3>
+          <p class="sw-body">{item.answer}</p>
+        </article>
+      ))}
+    </div>
+    <div class="sw-bottom-cta">
+      <a href={editionsHref} class="sw-btn">{c.ui.allEditionsCta} →</a>
+      <a href={deploymentHref} class="sw-btn sw-btn-ghost">{c.ui.deploymentCta} →</a>
+    </div>
+  </section>
+</div>
+
+<style>
+  .edition-swiss {
+    background: #ffffff;
+    color: #0a0a0a;
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  .sw-meta-strip {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+    border-bottom: 1px solid #0a0a0a;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    background: #f4f4f2;
+  }
+
+  .sw-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  @media (min-width: 960px) {
+    .sw-hero-grid {
+      grid-template-columns: 1.45fr 0.85fr;
+    }
+  }
+
+  .sw-hero-title-cell {
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(1.25rem, 3.5vw, 3rem);
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  @media (min-width: 960px) {
+    .sw-hero-title-cell {
+      border-bottom: none;
+      border-right: 1px solid #0a0a0a;
+    }
+  }
+
+  .sw-signal-tag {
+    display: inline-block;
+    background: #d92b1e;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.65rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .sw-h1 {
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 0 0 1.4rem;
+    font-weight: 700;
+  }
+
+  .sw-hero-sub {
+    font-size: clamp(1.08rem, 1.9vw, 1.38rem);
+    font-weight: 600;
+    margin: 0;
+    max-width: 50ch;
+    line-height: 1.65;
+  }
+
+  .sw-hero-side-cell {
+    padding: clamp(1.75rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    background: #f7f7f5;
+  }
+
+  .sw-side-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sw-cite {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    margin: 0;
+    color: #4b4b48;
+  }
+
+  .sw-lead {
+    margin: 0;
+    font-size: 0.98rem;
+    color: #2c2c2a;
+  }
+
+  .sw-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .sw-btn {
+    padding: 0.7rem 1.25rem;
+    background: #0a0a0a;
+    color: #ffffff;
+    border: 1px solid #0a0a0a;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sw-btn:hover {
+    background: #d92b1e;
+    border-color: #d92b1e;
+  }
+
+  .sw-btn-ghost {
+    background: transparent;
+    color: #0a0a0a;
+  }
+
+  .sw-btn-ghost:hover {
+    background: #0a0a0a;
+    color: #ffffff;
+    border-color: #0a0a0a;
+  }
+
+  .sw-clause-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  .sw-strip-cell {
+    padding: 1.1rem 1.35rem;
+    text-decoration: none;
+    border-right: 1px solid #0a0a0a;
+    border-bottom: 1px solid #0a0a0a;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .sw-strip-cell:hover {
+    background: #0a0a0a;
+    color: #ffffff;
+  }
+
+  .sw-strip-cell:hover small {
+    color: #cccccc;
+  }
+
+  .sw-strip-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #d92b1e;
+  }
+
+  .sw-strip-cell strong {
+    font-size: 1rem;
+  }
+
+  .sw-strip-cell small {
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: #4b4b48;
+  }
+
+  /* Bands & Visible Modular Grid */
+  .sw-band {
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  .sw-band-label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding: clamp(1.8rem, 4vw, 3rem) clamp(1.25rem, 3.5vw, 3rem);
+    border-bottom: 1px solid #0a0a0a;
+    background: #f4f4f2;
+  }
+
+  .sw-big-index {
+    font-family: var(--font-mono);
+    font-size: clamp(2.4rem, 5vw, 4.4rem);
+    font-weight: 700;
+    line-height: 0.88;
+    color: #d92b1e;
+  }
+
+  .sw-band-label small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    color: #4b4b48;
+    margin-bottom: 0.4rem;
+  }
+
+  .sw-band-label h2 {
+    font-size: clamp(1.5rem, 3vw, 2.35rem);
+    margin: 0 0 0.45rem;
+    line-height: 1.22;
+  }
+
+  .sw-sublead {
+    margin: 0;
+    color: #4b4b48;
+    max-width: 72ch;
+  }
+
+  .sw-grid-2,
+  .sw-grid-3,
+  .sw-grid-4,
+  .sw-timeline-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 820px) {
+    .sw-grid-2,
+    .sw-grid-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sw-grid-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sw-timeline-strip {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .sw-grid-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .sw-cell {
+    padding: clamp(1.35rem, 3vw, 2.2rem);
+    border-right: 1px solid #0a0a0a;
+    border-bottom: 1px solid #0a0a0a;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sw-cell-dark {
+    background: #0a0a0a;
+    color: #ffffff;
+  }
+
+  .sw-dark-muted {
+    color: #b8b8b3;
+    font-size: 0.92rem;
+  }
+
+  .sw-epigraph {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #d92b1e;
+    margin: 0 0 1rem;
+  }
+
+  .sw-body {
+    margin: 0 0 0.95rem;
+    font-size: 0.95rem;
+    color: #242422;
+  }
+
+  .sw-note-bar {
+    margin-top: auto;
+    padding: 0.85rem 1rem;
+    background: #f4f4f2;
+    border-left: 3px solid #0a0a0a;
+    font-size: 0.85rem;
+  }
+
+  .sw-versus {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  .sw-v-item {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 1rem;
+  }
+
+  .sw-v-item.is-signal {
+    border-color: #d92b1e;
+    background: rgba(217, 43, 30, 0.12);
+  }
+
+  .sw-v-item small {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #ff695e;
+    margin-bottom: 0.35rem;
+  }
+
+  .sw-v-item blockquote {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .sw-cell-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .sw-red-num {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: #d92b1e;
+  }
+
+  .sw-cell h3,
+  .sw-cell h4 {
+    font-size: 1.15rem;
+    margin: 0 0 0.45rem;
+    line-height: 1.38;
+  }
+
+  .sw-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #555552;
+    margin: 0 0 0.75rem;
+  }
+
+  .sw-strong {
+    font-weight: 700;
+    margin: 0 0 0.5rem;
+  }
+
+  .sw-key-bar {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid #0a0a0a;
+    font-size: 0.85rem;
+  }
+
+  .sw-key-bar.is-signal strong {
+    color: #d92b1e;
+  }
+
+  /* Inverted Black/White Split */
+  .sw-split-contrast {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 860px) {
+    .sw-split-contrast {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .sw-split-col {
+    padding: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .sw-split-white {
+    background: #ffffff;
+    color: #0a0a0a;
+    border-right: 1px solid #0a0a0a;
+  }
+
+  .sw-split-black {
+    background: #0a0a0a;
+    color: #ffffff;
+  }
+
+  .sw-split-black h3 {
+    color: #ffffff;
+  }
+
+  .sw-mono-kicker {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 0.5rem;
+    color: #4b4b48;
+  }
+
+  .sw-mono-kicker.is-red {
+    color: #ff695e;
+  }
+
+  .sw-split-col h3 {
+    font-size: 1.45rem;
+    margin: 0 0 1.4rem;
+  }
+
+  .sw-split-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+  }
+
+  .sw-split-col li {
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid currentColor;
+  }
+
+  .sw-split-col li p {
+    margin: 0.25rem 0 0;
+    opacity: 0.86;
+    font-size: 0.93rem;
+  }
+
+  .sw-treatise-banner,
+  .sw-manifesto-black {
+    background: #0a0a0a;
+    color: #ffffff;
+    padding: clamp(2rem, 4.5vw, 3.5rem);
+    border-bottom: 1px solid #0a0a0a;
+  }
+
+  .sw-treatise-banner blockquote {
+    margin: 0 0 1rem;
+    font-size: clamp(1.1rem, 2vw, 1.4rem);
+    line-height: 1.8;
+  }
+
+  .sw-treatise-banner p,
+  .sw-manifesto-black p {
+    color: #d0d0cb;
+    margin: 0;
+  }
+
+  .sw-manifesto-black h3 {
+    color: #ffffff;
+    font-size: clamp(1.35rem, 2.6vw, 2rem);
+    margin: 0 0 1rem;
+  }
+
+  .sw-formula-red {
+    color: #ff7e74 !important;
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #d92b1e;
+    margin-bottom: 1.35rem !important;
+  }
+
+  .sw-manifesto-cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .sw-stamp-sq {
+    background: #0a0a0a;
+    color: #ffffff;
+    padding: 0.15rem 0.45rem;
+    font-weight: 700;
+  }
+
+  .sw-mirrors-pad {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    background: #f4f4f2;
+  }
+
+  .sw-bottom-cta {
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+</style>

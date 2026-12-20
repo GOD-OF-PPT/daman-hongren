@@ -1,0 +1,53 @@
+---
+interface Props {
+  tone?: 'ink' | 'moss' | 'gold' | 'ochre';
+  height?: number;
+}
+
+const { tone = 'moss', height = 110 } = Astro.props;
+
+const toneColors = {
+  ink: { far: 'rgba(26, 25, 23, 0.08)', mid: 'rgba(26, 25, 23, 0.14)', near: 'rgba(26, 25, 23, 0.24)', sun: '#B83B2B' },
+  moss: { far: 'rgba(54, 73, 59, 0.09)', mid: 'rgba(54, 73, 59, 0.16)', near: 'rgba(54, 73, 59, 0.26)', sun: '#36493B' },
+  gold: { far: 'rgba(200, 164, 100, 0.08)', mid: 'rgba(200, 164, 100, 0.15)', near: 'rgba(200, 164, 100, 0.25)', sun: '#C8A464' },
+  ochre: { far: 'rgba(150, 98, 51, 0.09)', mid: 'rgba(150, 98, 51, 0.16)', near: 'rgba(150, 98, 51, 0.25)', sun: '#966233' },
+}[tone];
+---
+
+<svg
+  class="mountain-mist-svg"
+  viewBox="0 0 1200 160"
+  width="1200"
+  height={height}
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  <!-- Distant unclouded sun evoking Hongren's "Sun Behind Passing Clouds" metaphor -->
+  <circle cx="940" cy="48" r="18" fill={toneColors.sun} fill-opacity="0.22" />
+  <circle cx="940" cy="48" r="10" fill={toneColors.sun} fill-opacity="0.4" />
+  <!-- Far ridge: Twin Peaks (双峰山) -->
+  <path
+    d="M0 135 Q 140 62, 290 96 T 590 66 T 870 92 T 1090 54 L 1200 76 L 1200 160 L 0 160 Z"
+    fill={toneColors.far}
+  />
+  <!-- Mid mist mountain: Fengmao / East Mountain (冯茂山) -->
+  <path
+    d="M0 148 Q 210 88, 410 116 T 770 84 T 1080 112 L 1200 98 L 1200 160 L 0 160 Z"
+    fill={toneColors.mid}
+  />
+  <!-- Near pine ridge -->
+  <path
+    d="M0 156 Q 180 124, 360 140 T 720 126 T 1040 138 L 1200 128 L 1200 160 L 0 160 Z"
+    fill={toneColors.near}
+  />
+</svg>
+
+<style>
+  .mountain-mist-svg {
+    width: 100%;
+    height: auto;
+    max-height: 120px;
+    display: block;
+    pointer-events: none;
+  }
+</style>

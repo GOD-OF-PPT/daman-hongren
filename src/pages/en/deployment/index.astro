@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import DeploymentGuideView from '../../../components/DeploymentGuideView.astro';
+import { DEFAULT_EDITION } from '../../../config/site';
+import { getDeploymentSeo } from '../../../data/seo';
+
+const locale = 'en';
+const seo = getDeploymentSeo(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  edition={DEFAULT_EDITION}
+  seo={seo}
+  currentPath="/en/deployment/"
+  showChapterNav={false}
+  activeSectionPage="deployment"
+>
+  <DeploymentGuideView locale={locale} />
+</BaseLayout>

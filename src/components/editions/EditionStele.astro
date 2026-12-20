@@ -1,0 +1,753 @@
+---
+import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { SITE_CONTENT } from '../../data/content';
+import CinnabarSeal from '../visuals/CinnabarSeal.astro';
+import InteractiveMirrors from '../InteractiveMirrors.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = SITE_CONTENT[locale];
+const editionsHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+
+// Strip punctuation to display the 30-character monumental Tang stone-rubbing matrix (碑格)
+const stoneGlyphs = Array.from(
+  '吾向汝说世人生死事大汝等终日只求福田不求出离生死苦海自性若迷福何可救',
+);
+---
+
+<div class="edition-stele">
+  <!-- HERO: Tang Stone Stele Rubbing with Engraved 碑格 Character Matrix -->
+  <section class="st-hero" aria-labelledby="stele-hero-title">
+    <div class="st-shell">
+      <div class="st-crop-frame">
+        <span class="st-corner tl" aria-hidden="true"></span>
+        <span class="st-corner tr" aria-hidden="true"></span>
+        <span class="st-corner bl" aria-hidden="true"></span>
+        <span class="st-corner br" aria-hidden="true"></span>
+
+        <div class="st-hero-meta">
+          <span>{c.hero.eyebrow}</span>
+          <span class="tabular-nums">EDITION II // TANG STELE RUBBING</span>
+        </div>
+
+        <div class="st-matrix-grid" role="img" aria-label={c.hero.fullQuote} lang="zh-CN">
+          {stoneGlyphs.map((glyph, index) => (
+            <span class:list={['st-glyph', { 'is-gilded': index >= 26 }]}>{glyph}</span>
+          ))}
+        </div>
+
+        <div class="st-hero-lower">
+          <div>
+            <h1 id="stele-hero-title" class="st-h1">{c.hero.headline}</h1>
+            <p class="st-hero-quote">{c.hero.fullQuote}</p>
+            <p class="st-hero-lead">{c.hero.lead}</p>
+            <p class="st-hero-cite">{c.hero.sourceCitation} · {c.hero.scripturalContinuation}</p>
+          </div>
+          <div class="st-seal-box">
+            <CinnabarSeal chars={c.hero.sealPrimary} size={74} variant="gold" />
+            <a href="#origin" class="st-btn">{c.ui.scrollPrompt} ↓</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURAL STONE CHAMBERS -->
+  <div class="st-shell st-chambers">
+    <!-- 01 ORIGIN -->
+    <section id="origin" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">01</span>
+        <div>
+          <span class="st-kicker">{c.origin.chapterLabel}</span>
+          <h2>{c.origin.title}</h2>
+          <p class="st-gold-epigraph">{c.origin.epigraph}</p>
+        </div>
+      </div>
+
+      <div class="st-two-col">
+        <div class="st-prose">
+          {c.origin.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </div>
+        <aside class="st-inset-slab">
+          <span class="st-kicker">{c.origin.marginaliaTitle}</span>
+          <p>{c.origin.marginaliaBody}</p>
+          <hr class="st-hr" />
+          <h3>{c.origin.dialogueBox.heading}</h3>
+          <div class="st-verse-row">
+            <small>{c.origin.dialogueBox.shenxiuLabel}</small>
+            <blockquote>{c.origin.dialogueBox.shenxiuVerse}</blockquote>
+          </div>
+          <div class="st-verse-row is-gold">
+            <small>{c.origin.dialogueBox.huinengLabel}</small>
+            <blockquote>{c.origin.dialogueBox.huinengVerse}</blockquote>
+          </div>
+          <p class="st-muted-sm">{c.origin.dialogueBox.takeaway}</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 02 EXEGESIS -->
+    <section id="exegesis" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">02</span>
+        <div>
+          <span class="st-kicker">{c.exegesis.chapterLabel}</span>
+          <h2>{c.exegesis.title}</h2>
+          <p class="st-lead">{c.exegesis.intro}</p>
+        </div>
+      </div>
+
+      <div class="st-slab-grid-4">
+        {c.exegesis.clauses.map((cl) => (
+          <article class="st-slab" id={cl.id}>
+            <div class="st-slab-head">
+              <span>{cl.index}</span>
+              <span>{cl.conceptTag}</span>
+            </div>
+            <h3>{cl.clauseText}</h3>
+            <p class="st-gloss">{cl.pinyinOrGloss}</p>
+            <p class="st-strong-line">{cl.headline}</p>
+            <p>{cl.commentary}</p>
+            <footer>
+              <strong>{cl.keyTerm}</strong> — {cl.keyTermMeaning}
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <div class="st-table-block">
+        <h3>{c.exegesis.matrixTitle}</h3>
+        <p class="st-muted-sm">{c.exegesis.matrixSubtitle}</p>
+        <div class="table-scroll">
+          <table class="st-table">
+            <thead>
+              <tr>
+                <th>{c.ui.dimensionLabel}</th>
+                <th>{c.ui.meritColumnLabel}</th>
+                <th>{c.ui.natureColumnLabel}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.exegesis.comparisonRows.map((r) => (
+                <tr>
+                  <td class="st-td-key">{r.dimension}</td>
+                  <td>{r.meritSeeking}</td>
+                  <td class="st-td-gold">{r.selfNature}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 MASTER HONGREN -->
+    <section id="master" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">03</span>
+        <div>
+          <span class="st-kicker">{c.master.chapterLabel} · {c.master.lifespan}</span>
+          <h2>{c.master.title}</h2>
+          <p class="st-lead">{c.master.intro}</p>
+        </div>
+      </div>
+
+      <div class="st-chronicle-grid">
+        {c.master.timeline.map((ev) => (
+          <article class="st-chronicle-cell">
+            <span class="st-year tabular-nums">{ev.year}</span>
+            <h3>{ev.title}</h3>
+            <p>{ev.detail}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="st-treatise">
+        <span class="st-kicker">{c.master.treatiseTitle}</span>
+        <blockquote>{c.master.treatiseQuote}</blockquote>
+        <p>{c.master.treatiseCommentary}</p>
+      </div>
+
+      <div class="st-three-grid">
+        {c.master.innovations.map((inv) => (
+          <article class="st-slab">
+            <span class="st-kicker">{inv.code} · {inv.classicalRef}</span>
+            <h3>{inv.title}</h3>
+            <p>{inv.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 04 MODERN -->
+    <section id="modern" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">04</span>
+        <div>
+          <span class="st-kicker">{c.modern.chapterLabel}</span>
+          <h2>{c.modern.title}</h2>
+          <p class="st-lead">{c.modern.intro}</p>
+        </div>
+      </div>
+
+      <div class="st-two-grid">
+        {c.modern.diagnoses.map((d) => (
+          <article class="st-slab">
+            <div class="st-slab-head">
+              <span>{d.numeral}</span>
+              <span>{d.tag}</span>
+            </div>
+            <h3>{d.title}</h3>
+            <p class="st-muted-sm"><strong>{c.ui.illusionLabel}:</strong> {d.illusion}</p>
+            <p>{d.diagnosis}</p>
+            <footer>
+              <strong>{c.ui.awakeningLabel}</strong> — {d.awakeningShift}
+            </footer>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 05 PERSONAL GROWTH & AWAKENING -->
+    <section id="growth" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">05</span>
+        <div>
+          <span class="st-kicker">{c.growth.chapterLabel}</span>
+          <h2>{c.growth.title}</h2>
+          <p class="st-lead">{c.growth.intro}</p>
+        </div>
+      </div>
+
+      <div class="st-ordering-slab">
+        <span class="st-kicker">{c.growth.orderingPrinciple.badge}</span>
+        <h3>{c.growth.orderingPrinciple.title}</h3>
+        <p class="st-formula">{c.growth.orderingPrinciple.formula}</p>
+        {c.growth.orderingPrinciple.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+
+      <h3 class="st-subhead">{c.growth.stagesTitle}</h3>
+      <div class="st-two-grid">
+        {c.growth.stages.map((st) => (
+          <article class="st-slab">
+            <div class="st-slab-head">
+              <span>{st.step}</span>
+              <span class="st-seal-mini">{st.chineseSeal}</span>
+            </div>
+            <h4>{st.title}</h4>
+            <p class="st-strong-line">{st.subtitle}</p>
+            <p>{st.narrative}</p>
+            <footer>
+              <strong>{c.ui.practiceLabel}:</strong> {st.practiceCue}
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <div class="st-mirrors-wrap">
+        <InteractiveMirrors
+          locale={locale}
+          title={c.growth.mirrorsTitle}
+          intro={c.growth.mirrorsIntro}
+          mirrors={c.growth.mirrors}
+          fullQuote={c.hero.fullQuote}
+          citation={c.hero.sourceCitation}
+          copyBtnLabel={c.ui.copyQuoteBtn}
+          copyDoneLabel={c.ui.copyQuoteDone}
+          instanceId="stele-mirrors"
+        />
+      </div>
+    </section>
+
+    <!-- 06 FAQ -->
+    <section id="faq" class="st-chamber">
+      <div class="st-chamber-header">
+        <span class="st-big-num tabular-nums">06</span>
+        <div>
+          <span class="st-kicker">{c.faq.chapterLabel}</span>
+          <h2>{c.faq.title}</h2>
+        </div>
+      </div>
+      <div class="st-two-grid">
+        {c.faq.items.map((item) => (
+          <article class="st-slab">
+            <h3>{item.question}</h3>
+            <p>{item.answer}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="st-bottom-bar">
+        <a href={editionsHref} class="st-btn">{c.ui.allEditionsCta} →</a>
+        <a href={deploymentHref} class="st-btn st-btn-outline">{c.ui.deploymentCta} →</a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<style>
+  .edition-stele {
+    background: #111210;
+    color: #ece8df;
+  }
+
+  .st-shell {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-inline: clamp(1rem, 3.5vw, 2.5rem);
+  }
+
+  .st-hero {
+    padding: clamp(2.5rem, 5vw, 4.5rem) 0 3rem;
+  }
+
+  .st-crop-frame {
+    position: relative;
+    border: 1px solid rgba(236, 232, 223, 0.18);
+    background: #161714;
+    padding: clamp(1.4rem, 4vw, 3rem);
+  }
+
+  .st-corner {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-color: #c8a464;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .st-corner.tl { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+  .st-corner.tr { top: -1px; right: -1px; border-top-width: 2px; border-right-width: 2px; }
+  .st-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 2px; border-left-width: 2px; }
+  .st-corner.br { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+
+  .st-hero-meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.12em;
+    color: #c8a464;
+    margin-bottom: 1.75rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(236, 232, 223, 0.14);
+  }
+
+  /* Engraved 30-character Tang Stone Matrix (碑格) */
+  .st-matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-top: 1px solid rgba(236, 232, 223, 0.16);
+    border-left: 1px solid rgba(236, 232, 223, 0.16);
+    margin-bottom: 2.2rem;
+    background: #111210;
+  }
+
+  @media (min-width: 820px) {
+    .st-matrix-grid {
+      grid-template-columns: repeat(10, 1fr);
+    }
+  }
+
+  .st-glyph {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    border-right: 1px solid rgba(236, 232, 223, 0.14);
+    border-bottom: 1px solid rgba(236, 232, 223, 0.14);
+    font-family: var(--font-serif-zh);
+    font-size: clamp(1.3rem, 2.5vw, 2.15rem);
+    letter-spacing: 0;
+    color: #ece8df;
+  }
+
+  .st-glyph.is-gilded {
+    color: #c8a464;
+    background: rgba(200, 164, 100, 0.08);
+    font-weight: 700;
+  }
+
+  .st-hero-lower {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    align-items: end;
+  }
+
+  @media (min-width: 860px) {
+    .st-hero-lower {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .st-h1 {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+    margin: 0 0 0.9rem;
+    line-height: 1.25;
+  }
+
+  .st-hero-quote {
+    font-size: 1.08rem;
+    color: #c8a464;
+    margin: 0 0 0.85rem;
+  }
+
+  .st-hero-lead {
+    color: #a9a499;
+    margin: 0 0 0.85rem;
+    max-width: 68ch;
+  }
+
+  .st-hero-cite {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: #8f8a7f;
+    margin: 0;
+  }
+
+  .st-seal-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  @media (min-width: 860px) {
+    .st-seal-box {
+      align-items: flex-end;
+    }
+  }
+
+  .st-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.68rem 1.25rem;
+    background: #c8a464;
+    color: #111210;
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #c8a464;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .st-btn:hover {
+    background: #ece8df;
+    border-color: #ece8df;
+  }
+
+  .st-btn-outline {
+    background: transparent;
+    color: #ece8df;
+    border-color: rgba(236, 232, 223, 0.35);
+  }
+
+  .st-btn-outline:hover {
+    background: #ece8df;
+    color: #111210;
+  }
+
+  /* Stone Chambers */
+  .st-chambers {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    padding-bottom: 2rem;
+  }
+
+  .st-chamber {
+    border: 1px solid rgba(236, 232, 223, 0.16);
+    background: #161714;
+    padding: clamp(1.5rem, 3.8vw, 2.8rem);
+  }
+
+  .st-chamber-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+    padding-bottom: 1.65rem;
+    margin-bottom: 1.85rem;
+    border-bottom: 1px solid rgba(236, 232, 223, 0.14);
+  }
+
+  .st-big-num {
+    font-family: var(--font-mono);
+    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+    line-height: 0.9;
+    color: rgba(200, 164, 100, 0.55);
+    font-weight: 700;
+  }
+
+  .st-kicker {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    color: #c8a464;
+    margin-bottom: 0.45rem;
+    text-transform: uppercase;
+  }
+
+  .st-chamber-header h2 {
+    font-size: clamp(1.45rem, 2.6vw, 2.05rem);
+    margin: 0 0 0.5rem;
+  }
+
+  .st-gold-epigraph {
+    color: #c8a464;
+    margin: 0;
+  }
+
+  .st-lead {
+    color: #a9a499;
+    margin: 0;
+    max-width: 68ch;
+  }
+
+  .st-two-col {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  @media (min-width: 880px) {
+    .st-two-col {
+      grid-template-columns: 1.25fr 0.95fr;
+    }
+  }
+
+  .st-prose p {
+    margin: 0 0 1.15rem;
+    color: #d6d2c8;
+  }
+
+  .st-inset-slab {
+    border: 1px solid rgba(200, 164, 100, 0.35);
+    background: #111210;
+    padding: 1.35rem;
+  }
+
+  .st-inset-slab h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.85rem;
+  }
+
+  .st-hr {
+    border: none;
+    border-top: 1px solid rgba(236, 232, 223, 0.14);
+    margin: 1rem 0;
+  }
+
+  .st-verse-row {
+    border-left: 2px solid rgba(236, 232, 223, 0.28);
+    padding: 0.4rem 0 0.4rem 0.9rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .st-verse-row.is-gold {
+    border-left-color: #c8a464;
+  }
+
+  .st-verse-row small {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: #c8a464;
+    margin-bottom: 0.25rem;
+  }
+
+  .st-verse-row blockquote {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .st-muted-sm {
+    font-size: 0.88rem;
+    color: #a9a499;
+  }
+
+  /* Exposed border slab grids */
+  .st-slab-grid-4,
+  .st-two-grid,
+  .st-three-grid,
+  .st-chronicle-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: rgba(236, 232, 223, 0.16);
+    border: 1px solid rgba(236, 232, 223, 0.16);
+    margin-bottom: 1.85rem;
+  }
+
+  @media (min-width: 780px) {
+    .st-slab-grid-4,
+    .st-two-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .st-three-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .st-chronicle-grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .st-slab,
+  .st-chronicle-cell {
+    background: #121311;
+    padding: 1.45rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .st-slab-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #c8a464;
+    margin-bottom: 0.65rem;
+  }
+
+  .st-slab h3,
+  .st-slab h4,
+  .st-chronicle-cell h3 {
+    font-size: 1.12rem;
+    margin: 0 0 0.45rem;
+    line-height: 1.4;
+  }
+
+  .st-gloss {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: #8f8a7f;
+    margin: 0 0 0.7rem;
+  }
+
+  .st-strong-line {
+    font-weight: 600;
+    color: #ece8df;
+    margin: 0 0 0.55rem;
+  }
+
+  .st-slab p,
+  .st-chronicle-cell p {
+    font-size: 0.92rem;
+    color: #b4afa4;
+    margin: 0 0 0.85rem;
+  }
+
+  .st-slab footer {
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(236, 232, 223, 0.12);
+    font-size: 0.84rem;
+    color: #d7d2c6;
+  }
+
+  .st-slab footer strong {
+    color: #c8a464;
+  }
+
+  .st-year {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: #c8a464;
+    margin-bottom: 0.5rem;
+  }
+
+  .st-table-block h3,
+  .st-subhead {
+    font-size: 1.2rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .st-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid rgba(236, 232, 223, 0.16);
+    font-size: 0.9rem;
+  }
+
+  .st-table th,
+  .st-table td {
+    border: 1px solid rgba(236, 232, 223, 0.14);
+    padding: 0.9rem 1rem;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .st-table th {
+    background: #1d1f1b;
+    color: #c8a464;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+  }
+
+  .st-td-key {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .st-td-gold {
+    background: rgba(200, 164, 100, 0.08);
+    color: #f3efe6;
+  }
+
+  .st-treatise,
+  .st-ordering-slab {
+    border: 1px solid #c8a464;
+    background: #111210;
+    padding: 1.65rem;
+    margin-bottom: 1.85rem;
+  }
+
+  .st-treatise blockquote {
+    margin: 0.4rem 0 0.85rem;
+    font-size: 1.08rem;
+    color: #f5f1e8;
+    line-height: 1.85;
+  }
+
+  .st-formula {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: #c8a464;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(200, 164, 100, 0.35);
+    margin: 0.75rem 0 1rem;
+  }
+
+  .st-seal-mini {
+    border: 1px solid #c8a464;
+    padding: 0.1rem 0.45rem;
+  }
+
+  .st-mirrors-wrap {
+    margin-top: 1.5rem;
+  }
+
+  .st-bottom-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    padding-top: 1rem;
+  }
+</style>

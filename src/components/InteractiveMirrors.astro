@@ -1,0 +1,302 @@
+---
+import type { ContemplativeMirror } from '../data/content';
+import type { Locale } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  intro: string;
+  mirrors: ContemplativeMirror[];
+  fullQuote: string;
+  citation: string;
+  copyBtnLabel: string;
+  copyDoneLabel: string;
+  instanceId?: string;
+}
+
+const {
+  locale,
+  title,
+  intro,
+  mirrors,
+  fullQuote,
+  citation,
+  copyBtnLabel,
+  copyDoneLabel,
+  instanceId = 'mirrors',
+} = Astro.props;
+
+const copyPayload = `${fullQuote}\n—— ${citation}`;
+---
+
+<div class="mirrors-module" data-mirrors-root={instanceId}>
+  <div class="mirrors-header">
+    <div>
+      <h3 class="mirrors-title">{title}</h3>
+      <p class="mirrors-intro">{intro}</p>
+    </div>
+    <div class="copy-wrap">
+      <button
+        type="button"
+        class="copy-quote-btn"
+        data-copy-text={copyPayload}
+        data-done-text={copyDoneLabel}
+      >
+        {copyBtnLabel}
+      </button>
+      <span class="copy-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="mirror-tabs" role="tablist" aria-label={title}>
+    {mirrors.map((m, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`${instanceId}-tab-${m.id}`}
+        aria-controls={`${instanceId}-panel-${m.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        class:list={['mirror-tab', { 'is-active': idx === 0 }]}
+        data-mirror-tab={m.id}
+      >
+        {m.label}
+      </button>
+    ))}
+  </div>
+
+  <div class="mirror-panels">
+    {mirrors.map((m, idx) => (
+      <div
+        role="tabpanel"
+        id={`${instanceId}-panel-${m.id}`}
+        aria-labelledby={`${instanceId}-tab-${m.id}`}
+        class:list={['mirror-panel', { 'is-active': idx === 0 }]}
+        data-mirror-panel={m.id}
+        hidden={idx !== 0}
+      >
+        <p class="mirror-question">{m.question}</p>
+        <div class="mirror-triad">
+          <div class="triad-card is-deluded">
+            <span class="triad-badge">{locale === 'zh' ? '迷 · 惯性' : 'DELUSION'}</span>
+            <h4>{m.deludedReflexTitle}</h4>
+            <p>{m.deludedReflex}</p>
+          </div>
+          <div class="triad-card is-awakened">
+            <span class="triad-badge">{locale === 'zh' ? '悟 · 回光' : 'AWAKENING'}</span>
+            <h4>{m.awakenedTurnTitle}</h4>
+            <p>{m.awakenedTurn}</p>
+          </div>
+          <div class="triad-card is-practice">
+            <span class="triad-badge">{locale === 'zh' ? '行 · 践履' : 'PRACTICE'}</span>
+            <h4>{m.dailyPracticeTitle}</h4>
+            <p>{m.dailyPractice}</p>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-mirrors-root]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mirror-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-mirror-panel]'));
+
+    const activate = (targetId: string) => {
+      tabs.forEach((tab) => {
+        const active = tab.dataset.mirrorTab === targetId;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        tab.classList.toggle('is-active', active);
+      });
+      panels.forEach((panel) => {
+        const active = panel.dataset.mirrorPanel === targetId;
+        panel.classList.toggle('is-active', active);
+        panel.hidden = !active;
+      });
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => {
+        if (tab.dataset.mirrorTab) activate(tab.dataset.mirrorTab);
+      });
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const dir = e.key === 'ArrowRight' ? 1 : -1;
+          const next = tabs[(index + dir + tabs.length) % tabs.length];
+          next.focus();
+          if (next.dataset.mirrorTab) activate(next.dataset.mirrorTab);
+        }
+      });
+    });
+
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-copy-text]');
+    const statusEl = root.querySelector<HTMLElement>('.copy-status');
+    if (copyBtn && statusEl) {
+      copyBtn.addEventListener('click', async () => {
+        const payload = copyBtn.dataset.copyText || '';
+        const doneText = copyBtn.dataset.doneText || 'Copied';
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(payload);
+            statusEl.textContent = doneText;
+          } else {
+            statusEl.textContent = payload;
+          }
+          window.setTimeout(() => {
+            statusEl.textContent = '';
+          }, 3200);
+        } catch {
+          statusEl.textContent = payload;
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .mirrors-module {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  .mirrors-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.35rem;
+  }
+
+  .mirrors-title {
+    font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+    margin: 0 0 0.4rem;
+  }
+
+  .mirrors-intro {
+    margin: 0;
+    color: var(--ink-muted);
+    max-width: 60ch;
+    font-size: 0.96rem;
+  }
+
+  .copy-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35rem;
+  }
+
+  .copy-quote-btn {
+    padding: 0.52rem 0.95rem;
+    border: 1px solid var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    border-radius: var(--radius);
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+
+  .copy-quote-btn:hover {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+
+  .copy-status {
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    color: var(--accent);
+    min-height: 1.1rem;
+  }
+
+  .mirror-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.35rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .mirror-tab {
+    padding: 0.52rem 0.9rem;
+    border: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    border-radius: var(--radius);
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .mirror-tab:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .mirror-tab.is-active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .mirror-question {
+    font-size: clamp(1.06rem, 1.9vw, 1.28rem);
+    font-weight: 600;
+    margin: 0 0 1.25rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .mirror-triad {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  @media (min-width: 720px) {
+    .mirror-triad {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .triad-card {
+    border: 1px solid var(--rule);
+    padding: 1.05rem 1.15rem;
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .triad-card.is-awakened {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .triad-badge {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 0.45rem;
+  }
+
+  .triad-card h4 {
+    font-size: 0.98rem;
+    margin: 0 0 0.45rem;
+  }
+
+  .triad-card p {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    line-height: 1.72;
+  }
+</style>

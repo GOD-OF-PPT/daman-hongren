@@ -1,0 +1,109 @@
+---
+interface Props {
+  chars: [string, string, string, string];
+  size?: number;
+  variant?: 'cinnabar' | 'gold' | 'moss' | 'ochre' | 'signal';
+  label?: string;
+}
+
+const { chars, size = 56, variant = 'cinnabar', label } = Astro.props;
+
+const paletteMap = {
+  cinnabar: { bg: '#B83B2B', fg: '#F5F1E8' },
+  gold: { bg: 'transparent', fg: '#C8A464', border: '#C8A464' },
+  moss: { bg: '#36493B', fg: '#FAF9F5' },
+  ochre: { bg: '#966233', fg: '#F9F4E9' },
+  signal: { bg: '#D92B1E', fg: '#FFFFFF' },
+} as const;
+
+const colors = paletteMap[variant];
+const isHollow = variant === 'gold';
+---
+
+<svg
+  width={size}
+  height={size}
+  viewBox="0 0 80 80"
+  class="cinnabar-seal"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <rect
+    x="2"
+    y="2"
+    width="76"
+    height="76"
+    rx={variant === 'signal' || variant === 'gold' ? '0' : '5'}
+    fill={isHollow ? 'none' : colors.bg}
+    stroke={isHollow ? colors.fg : 'none'}
+    stroke-width={isHollow ? '2.5' : '0'}
+  />
+  <rect
+    x="7"
+    y="7"
+    width="66"
+    height="66"
+    rx={variant === 'signal' || variant === 'gold' ? '0' : '3'}
+    fill="none"
+    stroke={colors.fg}
+    stroke-width="1.6"
+    stroke-opacity={isHollow ? '0.65' : '0.92'}
+  />
+  <!-- Classical top-to-bottom, right-to-left 4-character seal order -->
+  <text
+    x="56"
+    y="31"
+    text-anchor="middle"
+    dominant-baseline="central"
+    fill={colors.fg}
+    font-size="22"
+    font-weight="700"
+    font-family='"Songti SC", "STSong", "Noto Serif CJK SC", serif'
+  >
+    {chars[0]}
+  </text>
+  <text
+    x="56"
+    y="56"
+    text-anchor="middle"
+    dominant-baseline="central"
+    fill={colors.fg}
+    font-size="22"
+    font-weight="700"
+    font-family='"Songti SC", "STSong", "Noto Serif CJK SC", serif'
+  >
+    {chars[1]}
+  </text>
+  <text
+    x="24"
+    y="31"
+    text-anchor="middle"
+    dominant-baseline="central"
+    fill={colors.fg}
+    font-size="22"
+    font-weight="700"
+    font-family='"Songti SC", "STSong", "Noto Serif CJK SC", serif'
+  >
+    {chars[2]}
+  </text>
+  <text
+    x="24"
+    y="56"
+    text-anchor="middle"
+    dominant-baseline="central"
+    fill={colors.fg}
+    font-size="22"
+    font-weight="700"
+    font-family='"Songti SC", "STSong", "Noto Serif CJK SC", serif'
+  >
+    {chars[3]}
+  </text>
+</svg>
+
+<style>
+  .cinnabar-seal {
+    flex-shrink: 0;
+    user-select: none;
+  }
+</style>

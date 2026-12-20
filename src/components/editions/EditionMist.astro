@@ -1,0 +1,639 @@
+---
+import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { SITE_CONTENT } from '../../data/content';
+import MountainMistSvg from '../visuals/MountainMistSvg.astro';
+import CinnabarSeal from '../visuals/CinnabarSeal.astro';
+import InteractiveMirrors from '../InteractiveMirrors.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = SITE_CONTENT[locale];
+const editionsHref = getEditionsGalleryHref(locale);
+const deploymentHref = getDeploymentHref(locale);
+---
+
+<div class="edition-mist">
+  <!-- HERO: Contemplative Centered Zine Opening with East Mountain Ink-Wash Horizon -->
+  <section class="mt-hero" aria-labelledby="mist-hero-title">
+    <div class="mt-spine mt-hero-center">
+      <span class="mt-kicker">{c.hero.eyebrow}</span>
+      <h1 id="mist-hero-title" class="mt-h1">{c.hero.headline}</h1>
+      <div class="mt-hairline" aria-hidden="true"></div>
+      <blockquote class="mt-hero-quote">
+        <p>{c.hero.fullQuote}</p>
+        <footer>{c.hero.sourceCitation}</footer>
+      </blockquote>
+      <p class="mt-lead">{c.hero.lead}</p>
+      <div class="mt-seal-center">
+        <CinnabarSeal chars={c.hero.sealPrimary} size={46} variant="moss" />
+      </div>
+    </div>
+    <MountainMistSvg tone="moss" height={115} />
+  </section>
+
+  <!-- 01 ORIGIN -->
+  <section id="origin" class="mt-section">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.origin.chapterLabel}</span>
+        <h2>{c.origin.title}</h2>
+        <p class="mt-epigraph">{c.origin.epigraph}</p>
+      </div>
+      <div class="mt-essay">
+        {c.origin.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+      <aside class="mt-whisper-note">
+        <strong>{c.origin.marginaliaTitle}</strong>
+        <p>{c.origin.marginaliaBody}</p>
+      </aside>
+    </div>
+
+    <div class="mt-wide">
+      <div class="mt-celadon-band">
+        <h3>{c.origin.dialogueBox.heading}</h3>
+        <p class="mt-muted">{c.origin.dialogueBox.context}</p>
+        <div class="mt-pair">
+          <div class="mt-card">
+            <span class="mt-kicker">{c.origin.dialogueBox.shenxiuLabel}</span>
+            <blockquote>{c.origin.dialogueBox.shenxiuVerse}</blockquote>
+          </div>
+          <div class="mt-card is-moss">
+            <span class="mt-kicker">{c.origin.dialogueBox.huinengLabel}</span>
+            <blockquote>{c.origin.dialogueBox.huinengVerse}</blockquote>
+          </div>
+        </div>
+        <p class="mt-muted">{c.origin.dialogueBox.takeaway}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 EXEGESIS -->
+  <section id="exegesis" class="mt-section mt-tinted">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.exegesis.chapterLabel}</span>
+        <h2>{c.exegesis.title}</h2>
+        <p class="mt-muted">{c.exegesis.intro}</p>
+      </div>
+    </div>
+
+    <div class="mt-wide mt-clauses-flow">
+      {c.exegesis.clauses.map((cl) => (
+        <article class="mt-card" id={cl.id}>
+          <div class="mt-meta-row">
+            <span>{cl.index}</span>
+            <span>{cl.conceptTag}</span>
+          </div>
+          <h3>{cl.clauseText}</h3>
+          <p class="mt-gloss">{cl.pinyinOrGloss}</p>
+          <p class="mt-strong">{cl.headline}</p>
+          <p>{cl.commentary}</p>
+          <p class="mt-term"><strong>{cl.keyTerm}：</strong>{cl.keyTermMeaning}</p>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-wide mt-matrix-box">
+      <h3>{c.exegesis.matrixTitle}</h3>
+      <p class="mt-muted">{c.exegesis.matrixSubtitle}</p>
+      <div class="table-scroll">
+        <table class="mt-table">
+          <thead>
+            <tr>
+              <th>{c.ui.dimensionLabel}</th>
+              <th>{c.ui.meritColumnLabel}</th>
+              <th>{c.ui.natureColumnLabel}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {c.exegesis.comparisonRows.map((row) => (
+              <tr>
+                <td><strong>{row.dimension}</strong></td>
+                <td>{row.meritSeeking}</td>
+                <td class="mt-td-moss">{row.selfNature}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <MountainMistSvg tone="moss" height={90} />
+
+  <!-- 03 MASTER -->
+  <section id="master" class="mt-section">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.master.chapterLabel}</span>
+        <h2>{c.master.title}</h2>
+        <p class="mt-epigraph">{c.master.lifespan}</p>
+        <p class="mt-muted">{c.master.intro}</p>
+      </div>
+
+      <ol class="mt-timeline">
+        {c.master.timeline.map((ev) => (
+          <li>
+            <span class="mt-year tabular-nums">{ev.year}</span>
+            <h3>{ev.title}</h3>
+            <p>{ev.detail}</p>
+          </li>
+        ))}
+      </ol>
+
+      <blockquote class="mt-treatise">
+        <span class="mt-kicker">{c.master.treatiseTitle}</span>
+        <p class="mt-treatise-quote">{c.master.treatiseQuote}</p>
+        <p class="mt-muted">{c.master.treatiseCommentary}</p>
+      </blockquote>
+    </div>
+
+    <div class="mt-wide mt-three">
+      {c.master.innovations.map((inv) => (
+        <article class="mt-card">
+          <span class="mt-kicker">{inv.code} · {inv.classicalRef}</span>
+          <h3>{inv.title}</h3>
+          <p>{inv.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 04 MODERN -->
+  <section id="modern" class="mt-section mt-tinted">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.modern.chapterLabel}</span>
+        <h2>{c.modern.title}</h2>
+        <p class="mt-muted">{c.modern.intro}</p>
+      </div>
+    </div>
+    <div class="mt-wide mt-pair">
+      {c.modern.diagnoses.map((d) => (
+        <article class="mt-card">
+          <div class="mt-meta-row">
+            <span>{d.numeral}</span>
+            <span>{d.tag}</span>
+          </div>
+          <h3>{d.title}</h3>
+          <p class="mt-muted"><strong>{c.ui.illusionLabel}：</strong>{d.illusion}</p>
+          <p>{d.diagnosis}</p>
+          <p class="mt-shift"><strong>{c.ui.awakeningLabel}：</strong>{d.awakeningShift}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 05 PERSONAL GROWTH & AWAKENING -->
+  <section id="growth" class="mt-section">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.growth.chapterLabel}</span>
+        <h2>{c.growth.title}</h2>
+        <p class="mt-muted">{c.growth.intro}</p>
+      </div>
+
+      <div class="mt-ordering-card">
+        <span class="mt-kicker">{c.growth.orderingPrinciple.badge}</span>
+        <h3>{c.growth.orderingPrinciple.title}</h3>
+        <p class="mt-formula">{c.growth.orderingPrinciple.formula}</p>
+        {c.growth.orderingPrinciple.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-wide">
+      <h3 class="mt-centered-sub">{c.growth.stagesTitle}</h3>
+      <div class="mt-pair">
+        {c.growth.stages.map((st) => (
+          <article class="mt-card">
+            <div class="mt-meta-row">
+              <span>{st.step}</span>
+              <span class="mt-pill">{st.chineseSeal}</span>
+            </div>
+            <h4>{st.title}</h4>
+            <p class="mt-strong">{st.subtitle}</p>
+            <p>{st.narrative}</p>
+            <p class="mt-shift"><strong>{c.ui.practiceLabel}：</strong>{st.practiceCue}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-mirrors-gap">
+        <InteractiveMirrors
+          locale={locale}
+          title={c.growth.mirrorsTitle}
+          intro={c.growth.mirrorsIntro}
+          mirrors={c.growth.mirrors}
+          fullQuote={c.hero.fullQuote}
+          citation={c.hero.sourceCitation}
+          copyBtnLabel={c.ui.copyQuoteBtn}
+          copyDoneLabel={c.ui.copyQuoteDone}
+          instanceId="mist-mirrors"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 FAQ -->
+  <section id="faq" class="mt-section mt-tinted">
+    <div class="mt-spine">
+      <div class="mt-chap-head">
+        <span class="mt-kicker">{c.faq.chapterLabel}</span>
+        <h2>{c.faq.title}</h2>
+      </div>
+      <div class="mt-faq-stack">
+        {c.faq.items.map((item) => (
+          <article class="mt-card">
+            <h3>{item.question}</h3>
+            <p>{item.answer}</p>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-end-links">
+        <a href={editionsHref} class="mt-btn">{c.ui.allEditionsCta}</a>
+        <a href={deploymentHref} class="mt-btn mt-btn-soft">{c.ui.deploymentCta}</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<style>
+  .edition-mist {
+    background: #faf9f5;
+    color: #232623;
+  }
+
+  .mt-spine {
+    max-width: 720px;
+    margin: 0 auto;
+    padding-inline: clamp(1.25rem, 4vw, 2rem);
+  }
+
+  .mt-wide {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding-inline: clamp(1.25rem, 4vw, 2.2rem);
+  }
+
+  .mt-hero {
+    padding-top: clamp(4.2rem, 9vw, 7.2rem);
+    text-align: center;
+  }
+
+  .mt-hero-center {
+    padding-bottom: 3rem;
+  }
+
+  .mt-kicker {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #36493b;
+    margin-bottom: 0.9rem;
+    font-weight: 600;
+  }
+
+  .mt-h1 {
+    font-size: clamp(2.1rem, 4.8vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.25;
+    margin: 0 0 1.5rem;
+    letter-spacing: 0.04em;
+  }
+
+  .mt-hairline {
+    width: 64px;
+    height: 1px;
+    background: #36493b;
+    margin: 0 auto 1.75rem;
+  }
+
+  .mt-hero-quote {
+    margin: 0 0 1.75rem;
+  }
+
+  .mt-hero-quote p {
+    font-size: clamp(1.12rem, 2vw, 1.38rem);
+    line-height: 1.95;
+    margin: 0 0 0.65rem;
+  }
+
+  .mt-hero-quote footer {
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    color: #586359;
+  }
+
+  .mt-lead {
+    color: #586359;
+    line-height: 1.95;
+    font-size: 1.02rem;
+    margin: 0 0 2rem;
+  }
+
+  .mt-seal-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .mt-section {
+    padding: clamp(4.2rem, 8vw, 6.8rem) 0;
+  }
+
+  .mt-tinted {
+    background: #eff3ee;
+  }
+
+  .mt-chap-head {
+    text-align: center;
+    margin-bottom: 2.6rem;
+  }
+
+  .mt-chap-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 400;
+    margin: 0 0 0.75rem;
+    line-height: 1.35;
+  }
+
+  .mt-epigraph {
+    color: #36493b;
+    font-size: 1.05rem;
+    margin: 0;
+  }
+
+  .mt-essay p {
+    line-height: 1.98;
+    font-size: 1.04rem;
+    margin: 0 0 1.45rem;
+  }
+
+  .mt-whisper-note {
+    margin: 2.2rem 0 2.8rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 10px;
+    background: #eff3ee;
+    color: #49574b;
+    font-size: 0.92rem;
+  }
+
+  .mt-whisper-note p {
+    margin: 0.4rem 0 0;
+  }
+
+  .mt-celadon-band {
+    background: #eff3ee;
+    border-radius: 14px;
+    padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .mt-celadon-band h3 {
+    text-align: center;
+    font-weight: 500;
+    margin: 0 0 0.5rem;
+  }
+
+  .mt-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.25rem;
+    margin: 1.4rem 0;
+  }
+
+  .mt-three {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  .mt-clauses-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 1.35rem;
+    margin-bottom: 2.6rem;
+  }
+
+  .mt-card {
+    background: #ffffff;
+    border: 1px solid #d5ded6;
+    border-radius: 12px;
+    padding: 1.65rem;
+  }
+
+  .mt-card.is-moss {
+    background: #36493b;
+    color: #faf9f5;
+    border-color: #36493b;
+  }
+
+  .mt-card.is-moss .mt-kicker,
+  .mt-card.is-moss blockquote {
+    color: #faf9f5;
+  }
+
+  .mt-card blockquote {
+    margin: 0;
+    font-size: 1.06rem;
+    line-height: 1.85;
+  }
+
+  .mt-card h3,
+  .mt-card h4 {
+    font-size: 1.14rem;
+    margin: 0 0 0.55rem;
+    font-weight: 600;
+  }
+
+  .mt-meta-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    color: #36493b;
+    margin-bottom: 0.65rem;
+    font-weight: 600;
+  }
+
+  .mt-gloss {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    color: #586359;
+    margin: 0 0 0.65rem;
+  }
+
+  .mt-strong {
+    font-weight: 600;
+    margin: 0 0 0.55rem;
+  }
+
+  .mt-muted {
+    color: #586359;
+    line-height: 1.85;
+  }
+
+  .mt-term,
+  .mt-shift {
+    margin: 0.9rem 0 0;
+    padding-top: 0.8rem;
+    border-top: 1px solid #e1e8e2;
+    font-size: 0.9rem;
+    color: #36493b;
+  }
+
+  .mt-matrix-box h3 {
+    text-align: center;
+    margin: 0 0 0.35rem;
+  }
+
+  .mt-matrix-box > p {
+    text-align: center;
+    margin-bottom: 1.35rem;
+  }
+
+  .mt-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 0.92rem;
+  }
+
+  .mt-table th,
+  .mt-table td {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid #e1e8e2;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .mt-table th {
+    background: #36493b;
+    color: #faf9f5;
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+  }
+
+  .mt-td-moss {
+    background: rgba(54, 73, 59, 0.06);
+  }
+
+  .mt-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .mt-timeline li {
+    padding-left: 1.35rem;
+    border-left: 2px solid #b5c6b8;
+  }
+
+  .mt-year {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #36493b;
+  }
+
+  .mt-timeline h3 {
+    font-size: 1.08rem;
+    margin: 0.2rem 0 0.35rem;
+  }
+
+  .mt-timeline p {
+    margin: 0;
+    color: #586359;
+  }
+
+  .mt-treatise,
+  .mt-ordering-card {
+    margin: 0;
+    padding: 2rem;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px solid #d5ded6;
+  }
+
+  .mt-treatise-quote {
+    font-size: 1.08rem;
+    line-height: 1.95;
+    margin: 0.4rem 0 1rem;
+  }
+
+  .mt-formula {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: #36493b;
+    background: #eff3ee;
+    padding: 0.8rem 1rem;
+    border-radius: 8px;
+  }
+
+  .mt-centered-sub {
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 400;
+    margin: 2.8rem 0 1.4rem;
+  }
+
+  .mt-pill {
+    padding: 0.12rem 0.55rem;
+    background: #eff3ee;
+    border-radius: 999px;
+  }
+
+  .mt-mirrors-gap {
+    margin-top: 2rem;
+  }
+
+  .mt-faq-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mt-end-links {
+    margin-top: 2.5rem;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .mt-btn {
+    padding: 0.72rem 1.35rem;
+    border-radius: 999px;
+    background: #36493b;
+    color: #faf9f5;
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: opacity 0.16s ease;
+  }
+
+  .mt-btn:hover {
+    opacity: 0.88;
+  }
+
+  .mt-btn-soft {
+    background: #ffffff;
+    color: #36493b;
+    border: 1px solid #36493b;
+  }
+</style>

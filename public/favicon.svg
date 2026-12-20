@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="东山法门印记">
+  <rect x="3" y="3" width="58" height="58" rx="6" fill="#B83B2B"/>
+  <rect x="7" y="7" width="50" height="50" rx="3" fill="none" stroke="#F5F1E8" stroke-width="2"/>
+  <rect x="11" y="11" width="42" height="42" rx="1.5" fill="none" stroke="#F5F1E8" stroke-width="0.9" stroke-opacity="0.65"/>
+  <!-- Stylized seal-script mark evoking 「忍 / 东山」 -->
+  <path d="M20 22 H44 M24 22 V31 C24 34 27 35 31 35 H40 C42 35 43 34 43 31 V26" fill="none" stroke="#F5F1E8" stroke-width="2.7" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M32 16 V30" fill="none" stroke="#F5F1E8" stroke-width="2.5" stroke-linecap="square"/>
+  <path d="M19 42 C21 47 26 48 32 48 C38 48 43 47 45 42" fill="none" stroke="#F5F1E8" stroke-width="2.7" stroke-linecap="square"/>
+  <circle cx="32" cy="40.5" r="2.2" fill="#F5F1E8"/>
+</svg>
