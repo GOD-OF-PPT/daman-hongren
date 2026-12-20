@@ -5,6 +5,7 @@ import {
   getHomeHref,
   SITE_META,
   SITE_URL,
+  withBase,
   type EditionId,
   type Locale,
 } from '../config/site';
@@ -32,13 +33,15 @@ function buildHomeJsonLd(locale: Locale, canonicalUrl: string): Record<string, u
   const content = SITE_CONTENT[locale];
   const isZh = locale === 'zh';
 
+  const rootUrl = getCanonicalUrl('/');
+
   return {
     '@context': 'https://schema.org',
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': `${SITE_URL}/#website`,
-        url: `${SITE_URL}/`,
+        '@id': `${rootUrl}#website`,
+        url: rootUrl,
         name: isZh ? SITE_META.brandZh : SITE_META.brandEn,
         inLanguage: isZh ? 'zh-CN' : 'en',
         description: isZh
@@ -47,7 +50,7 @@ function buildHomeJsonLd(locale: Locale, canonicalUrl: string): Record<string, u
       },
       {
         '@type': 'Person',
-        '@id': `${SITE_URL}/#daman-hongren`,
+        '@id': `${rootUrl}#daman-hongren`,
         name: isZh ? '大满弘忍（禅宗五祖）' : 'Daman Hongren (Fifth Patriarch of Chan)',
         alternateName: ['弘忍大师', '五祖弘忍', '大满禅师', 'Daman Hongren', 'Master Hongren'],
         birthDate: '0601',
@@ -62,7 +65,7 @@ function buildHomeJsonLd(locale: Locale, canonicalUrl: string): Record<string, u
         '@id': `${canonicalUrl}#admonition`,
         text: content.hero.fullQuote,
         inLanguage: isZh ? 'zh-CN' : 'en',
-        creator: { '@id': `${SITE_URL}/#daman-hongren` },
+        creator: { '@id': `${rootUrl}#daman-hongren` },
         isBasedOn: {
           '@type': 'Book',
           name: isZh ? '六祖大师法宝坛经·行由品第一' : 'The Platform Sutra of the Sixth Patriarch (Chapter 1)',
@@ -81,8 +84,8 @@ function buildHomeJsonLd(locale: Locale, canonicalUrl: string): Record<string, u
         inLanguage: isZh ? 'zh-CN' : 'en',
         datePublished: SITE_META.publishedDate,
         dateModified: SITE_META.modifiedDate,
-        image: `${SITE_URL}${isZh ? '/og-cover-zh.png' : '/og-cover-en.png'}`,
-        about: { '@id': `${SITE_URL}/#daman-hongren` },
+        image: `${SITE_URL}${withBase(isZh ? '/og-cover-zh.png' : '/og-cover-en.png')}`,
+        about: { '@id': `${rootUrl}#daman-hongren` },
         author: {
           '@type': 'Organization',
           name: isZh ? SITE_META.brandZh : SITE_META.brandEn,

@@ -1,7 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CinnabarSeal from '../components/visuals/CinnabarSeal.astro';
-import { DEFAULT_EDITION } from '../config/site';
+import {
+  DEFAULT_EDITION,
+  getEditionsGalleryHref,
+  getHomeHref,
+} from '../config/site';
 import { getNotFoundSeo } from '../data/seo';
 
 const seo = getNotFoundSeo('zh');
@@ -26,9 +30,9 @@ const seo = getNotFoundSeo('zh');
         The page you requested could not be found. Return to the main monograph in Chinese or English below.
       </p>
       <div class="nf-actions">
-        <a href="/" class="nf-btn nf-btn-primary">返回中文首页</a>
-        <a href="/en/" class="nf-btn">English Home</a>
-        <a href="/editions/" class="nf-btn">五式排版总览</a>
+        <a href={getHomeHref('zh')} class="nf-btn nf-btn-primary">返回中文首页</a>
+        <a href={getHomeHref('en')} class="nf-btn">English Home</a>
+        <a href={getEditionsGalleryHref('zh')} class="nf-btn">五式排版总览</a>
       </div>
     </div>
   </section>

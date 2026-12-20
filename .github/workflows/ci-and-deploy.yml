@@ -34,6 +34,57 @@ jobs:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://daman-hongren.org' }}
         run: pnpm verify
 
+  deploy-github-pages:
+    name: Deploy Online Preview to GitHub Pages
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DISABLE_GH_PAGES != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build static preview for GitHub Pages subpath
+        env:
+          PUBLIC_SITE_URL: https://god-of-ppt.github.io
+          PUBLIC_BASE_PATH: /daman-hongren
+        run: pnpm build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
   deploy-cloudflare:
     name: Deploy to Cloudflare Workers Static Assets
     needs: verify

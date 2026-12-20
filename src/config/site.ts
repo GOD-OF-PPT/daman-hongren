@@ -21,6 +21,14 @@ export const SITE_URL = (
   import.meta.env.PUBLIC_SITE_URL || 'https://daman-hongren.org'
 ).replace(/\/+$/, '');
 
+/**
+ * Optional subpath prefix (e.g. '/daman-hongren' for GitHub Pages previews).
+ * Empty string by default so custom domains & Cloudflare Workers serve at root '/'.
+ */
+export const BASE_PATH = (
+  import.meta.env.PUBLIC_BASE_PATH || ''
+).replace(/\/+$/, '');
+
 export const SITE_META = {
   repoUrl: 'https://github.com/GOD-OF-PPT/daman-hongren',
   brandZh: '大满弘忍 · 东山法门',
@@ -39,6 +47,26 @@ export function getLocalePrefix(locale: Locale): string {
   return locale === 'zh' ? '' : '/en';
 }
 
+export function stripBase(pathname: string): string {
+  if (!BASE_PATH) return pathname;
+  if (pathname === BASE_PATH || pathname === `${BASE_PATH}/`) return '/';
+  if (pathname.startsWith(`${BASE_PATH}/`)) return pathname.slice(BASE_PATH.length);
+  return pathname;
+}
+
+export function withBase(pathname: string): string {
+  if (!pathname) return BASE_PATH ? `${BASE_PATH}/` : '/';
+  if (pathname.startsWith('http://') || pathname.startsWith('https://') || pathname.startsWith('#')) {
+    return pathname;
+  }
+  const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  if (!BASE_PATH) return normalized;
+  if (normalized === BASE_PATH || normalized.startsWith(`${BASE_PATH}/`)) {
+    return normalized;
+  }
+  return `${BASE_PATH}${normalized}`;
+}
+
 export function normalizeTrailingSlash(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   const cleaned = pathname.startsWith('/') ? pathname : `/${pathname}`;
@@ -46,7 +74,7 @@ export function normalizeTrailingSlash(pathname: string): string {
 }
 
 export function getCanonicalUrl(pathname: string): string {
-  const normalized = normalizeTrailingSlash(pathname);
+  const normalized = withBase(normalizeTrailingSlash(stripBase(pathname)));
   return `${SITE_URL}${normalized}`;
 }
 
@@ -62,16 +90,16 @@ export function getEditionHref(
 ): string {
   const prefix = getLocalePrefix(locale);
   if (!forcePreviewRoute && editionId === DEFAULT_EDITION) {
-    return prefix === '' ? '/' : `${prefix}/`;
+    return withBase(prefix === '' ? '/' : `${prefix}/`);
   }
-  return `${prefix}/editions/${editionId}/`;
+  return withBase(`${prefix}/editions/${editionId}/`);
 }
 
 /**
  * Maps any current route cleanly between default Chinese (`/`) and English (`/en/`).
  */
 export function getSwitchLocaleHref(currentPath: string, targetLocale: Locale): string {
-  const normalized = normalizeTrailingSlash(currentPath);
+  const normalized = normalizeTrailingSlash(stripBase(currentPath));
   const stripped =
     normalized === '/en/'
       ? '/'
@@ -80,19 +108,19 @@ export function getSwitchLocaleHref(currentPath: string, targetLocale: Locale): 
         : normalized;
 
   if (targetLocale === 'zh') {
-    return stripped;
+    return withBase(stripped);
   }
-  return stripped === '/' ? '/en/' : `/en${stripped}`;
+  return withBase(stripped === '/' ? '/en/' : `/en${stripped}`);
 }
 
 export function getHomeHref(locale: Locale): string {
-  return locale === 'zh' ? '/' : '/en/';
+  return withBase(locale === 'zh' ? '/' : '/en/');
 }
 
 export function getEditionsGalleryHref(locale: Locale): string {
-  return locale === 'zh' ? '/editions/' : '/en/editions/';
+  return withBase(locale === 'zh' ? '/editions/' : '/en/editions/');
 }
 
 export function getDeploymentHref(locale: Locale): string {
-  return locale === 'zh' ? '/deployment/' : '/en/deployment/';
+  return withBase(locale === 'zh' ? '/deployment/' : '/en/deployment/');
 }

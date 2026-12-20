@@ -5,6 +5,7 @@ import {
   getHtmlLang,
   SITE_META,
   SITE_URL,
+  withBase,
   type EditionId,
   type Locale,
 } from '../config/site';
@@ -36,7 +37,7 @@ const htmlLang = getHtmlLang(locale);
 const spec = EDITIONS[edition];
 const content = SITE_CONTENT[locale];
 const canonicalUrl = getCanonicalUrl(seo.canonicalPath);
-const ogImageUrl = `${SITE_URL}${seo.ogImage}`;
+const ogImageUrl = `${SITE_URL}${withBase(seo.ogImage)}`;
 const ogLocale = locale === 'zh' ? 'zh_CN' : 'en_US';
 const ogLocaleAlternate = locale === 'zh' ? 'en_US' : 'zh_CN';
 ---
@@ -62,8 +63,8 @@ const ogLocaleAlternate = locale === 'zh' ? 'en_US' : 'zh_CN';
       </>
     )}
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" sizes="180x180" href={withBase('/apple-touch-icon.png')} />
 
     <!-- Open Graph -->
     <meta property="og:type" content={seo.ogType} />
