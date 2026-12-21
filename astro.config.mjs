@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
-const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://daman-hongren.org').replace(/\/+$/, '');
+const siteUrl = (process.env.PUBLIC_SITE_URL || 'https://daman-hongren.com').replace(/\/+$/, '');
 const basePath = (process.env.PUBLIC_BASE_PATH || '').replace(/\/+$/, '');
 
 export default defineConfig({

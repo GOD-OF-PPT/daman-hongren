@@ -1,16 +1,12 @@
 ---
 import {
-  EDITION_ORDER,
-  getDeploymentHref,
-  getEditionHref,
   getEditionsGalleryHref,
+  getHomeHref,
   getSwitchLocaleHref,
-  SITE_META,
   type EditionId,
   type Locale,
 } from '../config/site';
 import { SITE_CONTENT } from '../data/content';
-import { EDITIONS } from '../data/editions';
 
 interface Props {
   locale: Locale;
@@ -18,12 +14,21 @@ interface Props {
   currentPath: string;
 }
 
-const { locale, activeEdition, currentPath } = Astro.props;
+const { locale, currentPath } = Astro.props;
 const content = SITE_CONTENT[locale];
 const targetLocale: Locale = locale === 'zh' ? 'en' : 'zh';
 const switchLocaleHref = getSwitchLocaleHref(currentPath, targetLocale);
+const homeHref = getHomeHref(locale);
 const editionsGalleryHref = getEditionsGalleryHref(locale);
-const deploymentHref = getDeploymentHref(locale);
+
+const folioLinks = [
+  { href: `${homeHref}#origin`, label: `01 · ${content.ui.navOrigin}` },
+  { href: `${homeHref}#exegesis`, label: `02 · ${content.ui.navExegesis}` },
+  { href: `${homeHref}#master`, label: `03 · ${content.ui.navMaster}` },
+  { href: `${homeHref}#modern`, label: `04 · ${content.ui.navModern}` },
+  { href: `${homeHref}#growth`, label: `05 · ${content.ui.navGrowth}` },
+  { href: `${homeHref}#faq`, label: `06 · ${content.ui.navFaq}` },
+];
 ---
 
 <footer class="site-footer">
@@ -41,43 +46,32 @@ const deploymentHref = getDeploymentHref(locale);
     </div>
 
     <div class="footer-col">
-      <h2 class="footer-heading">{locale === 'zh' ? '五式排版备选' : 'Five Design Editions'}</h2>
+      <h2 class="footer-heading">{locale === 'zh' ? '六卷导览' : 'Six Folios'}</h2>
       <ul class="footer-links">
-        {EDITION_ORDER.map((id) => {
-          const spec = EDITIONS[id];
-          return (
-            <li>
-              <a
-                href={getEditionHref(id, locale)}
-                class:list={[{ 'is-active': id === activeEdition }]}
-              >
-                {locale === 'zh' ? `${spec.numeralZh} · ${spec.name.zh}` : `${spec.numeralEn} · ${spec.name.en}`}
-              </a>
-            </li>
-          );
-        })}
-        <li>
-          <a href={editionsGalleryHref} class="accent-link">
-            {content.ui.allEditionsCta} →
-          </a>
-        </li>
+        {folioLinks.map((item) => (
+          <li>
+            <a href={item.href}>{item.label}</a>
+          </li>
+        ))}
       </ul>
     </div>
 
     <div class="footer-col">
-      <h2 class="footer-heading">{locale === 'zh' ? '工程与部署' : 'Architecture & Docs'}</h2>
+      <h2 class="footer-heading">{locale === 'zh' ? '语种与典藏' : 'Language & Colophon'}</h2>
       <ul class="footer-links">
-        <li>
-          <a href={deploymentHref}>{content.ui.deploymentCta}</a>
-        </li>
         <li>
           <a href={switchLocaleHref} data-lang-switch>
             {locale === 'zh' ? 'Switch to English Edition (/en/)' : '切换至中文默认版 (/)'}
           </a>
         </li>
         <li>
-          <a href={SITE_META.repoUrl} target="_blank" rel="noopener noreferrer">
-            GitHub: GOD-OF-PPT/daman-hongren ↗
+          <a href={homeHref}>
+            {locale === 'zh' ? '返回主站首页 (daman-hongren.com)' : 'Return to Home (daman-hongren.com)'}
+          </a>
+        </li>
+        <li>
+          <a href={editionsGalleryHref} class="muted-archive-link">
+            {locale === 'zh' ? '版式典藏与备选方案' : 'Design Editions Archive'}
           </a>
         </li>
       </ul>
@@ -87,8 +81,8 @@ const deploymentHref = getDeploymentHref(locale);
   <div class="footer-bottom">
     <span>
       {locale === 'zh'
-        ? '默认中文版 · 支持中英双语 · Astro 静态架构 × Cloudflare Workers Static Assets'
-        : 'Default Chinese · Bilingual Switch · Astro SSG × Cloudflare Workers Static Assets'}
+        ? '大满弘忍 · 东山法门 · daman-hongren.com'
+        : 'Master Daman Hongren · East Mountain Chan · daman-hongren.com'}
     </span>
     <span class="tabular-nums">601–674 CE · HUANGMEI EAST MOUNTAIN</span>
   </div>
@@ -117,7 +111,7 @@ const deploymentHref = getDeploymentHref(locale);
 
   @media (min-width: 960px) {
     .footer-inner {
-      grid-template-columns: 1.6fr 1.1fr 1fr;
+      grid-template-columns: 1.7fr 1fr 1fr;
     }
   }
 
@@ -170,16 +164,15 @@ const deploymentHref = getDeploymentHref(locale);
     transition: color 0.15s ease;
   }
 
-  .footer-links a:hover,
-  .footer-links a.is-active {
+  .footer-links a:hover {
     color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 4px;
   }
 
-  .footer-links a.accent-link {
-    color: var(--accent);
-    font-weight: 600;
+  .footer-links a.muted-archive-link {
+    font-size: 0.84rem;
+    opacity: 0.8;
   }
 
   .footer-bottom {

@@ -1,0 +1,19 @@
+;; Cloudflare DNS Import File for daman-hongren.com (Google Workspace Mail Records)
+;; Captured live from authoritative Squarespace DNS on 2026-12-21
+;; Import via: Cloudflare Dashboard -> daman-hongren.com -> DNS -> Records -> Import and Export -> Import DNS records
+;; NOTE: Turn OFF DNSSEC in Squarespace Domains (DNS -> DNSSEC) BEFORE switching Nameservers to Cloudflare!
+
+$ORIGIN daman-hongren.com.
+$TTL 3600
+
+;; Google Workspace Inbound Mail (MX)
+@	3600	IN	MX	1 smtp.google.com.
+
+;; Google Workspace SPF Sender Authorization (TXT)
+@	3600	IN	TXT	"v=spf1 include:_spf.google.com ~all"
+
+;; Google Workspace 2048-bit DKIM Email Signature (TXT)
+google._domainkey	3600	IN	TXT	"v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoAuHdeAtACrnYMvw7S5mc5pLogR2A+gZmlayItiwzPlOTdn2S+ki8iHodhAD18FJdq9zsyfEX8t+G1xJ3uerpFAu8eKOrzdCtRsB+UKYB9gmOP1DQDIYYyQYqOzdDB+hUugRY3B8dpTogWKVETHGk+yAJKlPb1su6CGxXgh0d88eqMYf60b1yYRL55g/AGgth" "/ZrwLrjOmHu7Mu6HlrxqMEryi0HExo0PkIfMFPQmRN1ilM7si8d29/aA5oRih2RI4Qb3KBXGQ7+rA8Dh1f/MakYwlfVlxa4Wjke0fY4yTrhcgkMjcVethEtvCZcPxBvlqLsNU010JJ3m6CiSv8z5wIDAQAB"
+
+;; Recommended DMARC Monitor Policy (Optional, safe monitoring mode)
+_dmarc	3600	IN	TXT	"v=DMARC1; p=none;"

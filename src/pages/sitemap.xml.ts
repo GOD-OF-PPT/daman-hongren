@@ -10,8 +10,6 @@ interface SitemapEntry {
 
 const INDEXABLE_PAIRS: readonly SitemapEntry[] = [
   { zhPath: '/', enPath: '/en/', priority: '1.0', changefreq: 'monthly' },
-  { zhPath: '/editions/', enPath: '/en/editions/', priority: '0.8', changefreq: 'monthly' },
-  { zhPath: '/deployment/', enPath: '/en/deployment/', priority: '0.7', changefreq: 'monthly' },
 ];
 
 export const GET: APIRoute = () => {

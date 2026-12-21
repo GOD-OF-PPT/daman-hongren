@@ -187,7 +187,7 @@ export function getEditionsGallerySeo(locale: Locale): PageSeoMeta {
       ? '网站设计排版方案,五套备选设计,东方美学排版,禅意网页设计,竖排网页排版,五祖弘忍网站设计'
       : 'Web Design Alternatives,Eastern Editorial Typography,Zen Website Design,Swiss Grid,Chinese Vertical Typography',
     canonicalPath,
-    robots: 'index, follow',
+    robots: 'noindex, follow',
     ogType: 'website',
     ogImage: isZh ? '/og-cover-zh.png' : '/og-cover-en.png',
     ogImageAlt: isZh ? '五式东方排版设计方案总览' : 'Five Typographic Design Editions Overview',
@@ -226,7 +226,7 @@ export function getDeploymentSeo(locale: Locale): PageSeoMeta {
       ? 'Google Workspace域名托管Cloudflare,Squarespace域名修改NS,保留Gmail MX记录,Cloudflare Workers静态部署,Cloudflare Pages CNAME,静态网站部署方案'
       : 'Google Workspace Domain Cloudflare,Squarespace Nameservers Cloudflare,Keep Gmail MX Records,Cloudflare Workers Static Assets,Cloudflare Pages CNAME',
     canonicalPath,
-    robots: 'index, follow',
+    robots: 'noindex, follow',
     ogType: 'article',
     ogImage: isZh ? '/og-cover-zh.png' : '/og-cover-en.png',
     ogImageAlt: isZh ? 'Google Workspace 域名托管至 Cloudflare 部署方案' : 'Google Workspace to Cloudflare Deployment Guide',

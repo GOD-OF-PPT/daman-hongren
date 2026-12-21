@@ -27,9 +27,12 @@ const EXPECTED_HTML_FILES = [
 
 const INDEXABLE_HTML_FILES = [
   'index.html',
+  'en/index.html',
+] as const;
+
+const ARCHIVE_NOINDEX_FILES = [
   'editions/index.html',
   'deployment/index.html',
-  'en/index.html',
   'en/editions/index.html',
   'en/deployment/index.html',
 ] as const;
@@ -164,6 +167,14 @@ describe('Built Static Site Integrity, TDK/SEO, i18n & Five Editions Audit', () 
       expect(parsed['@context']).toBe('https://schema.org');
     }
 
+    // Internal design archive & deployment docs remain reachable but noindex on the public domain
+    for (const rel of ARCHIVE_NOINDEX_FILES) {
+      const { doc } = readHtml(rel);
+      expect(doc.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe(
+        'noindex, follow',
+      );
+    }
+
     // Alternate edition previews consolidate SEO authority onto canonical / or /en/
     for (const rel of PREVIEW_HTML_FILES) {
       const { doc } = readHtml(rel);
@@ -241,19 +252,26 @@ describe('Built Static Site Integrity, TDK/SEO, i18n & Five Editions Audit', () 
     }
   });
 
-  it('generates valid robots.txt and hreflang-annotated sitemap.xml', () => {
+  it('generates valid robots.txt, daman-hongren.com canonicals, and hreflang-annotated sitemap.xml', () => {
     const robots = readFileSync(join(DIST, 'robots.txt'), 'utf-8');
     expect(robots).toContain('User-agent: *');
-    expect(robots).toContain('Sitemap:');
-    expect(robots).toContain('/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://daman-hongren.com/sitemap.xml');
+
+    const { doc: zhHome } = readHtml('index.html');
+    const { doc: enHome } = readHtml('en/index.html');
+    expect(zhHome.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://daman-hongren.com/',
+    );
+    expect(enHome.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://daman-hongren.com/en/',
+    );
 
     const sitemap = readFileSync(join(DIST, 'sitemap.xml'), 'utf-8');
     expect(sitemap).toContain('<urlset');
     expect(sitemap).toContain('hreflang="zh-CN"');
     expect(sitemap).toContain('hreflang="en"');
     expect(sitemap).toContain('hreflang="x-default"');
-    expect(sitemap).toContain('/en/</loc>');
-    expect(sitemap).toContain('/editions/</loc>');
-    expect(sitemap).toContain('/deployment/</loc>');
+    expect(sitemap).toContain('<loc>https://daman-hongren.com/</loc>');
+    expect(sitemap).toContain('<loc>https://daman-hongren.com/en/</loc>');
   });
 });

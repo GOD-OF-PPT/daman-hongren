@@ -1,5 +1,5 @@
 ---
-import { getDeploymentHref, getEditionsGalleryHref, type Locale } from '../../config/site';
+import { getHomeHref, type Locale } from '../../config/site';
 import { SITE_CONTENT } from '../../data/content';
 import CinnabarSeal from '../visuals/CinnabarSeal.astro';
 import InteractiveMirrors from '../InteractiveMirrors.astro';
@@ -10,8 +10,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const c = SITE_CONTENT[locale];
-const editionsHref = getEditionsGalleryHref(locale);
-const deploymentHref = getDeploymentHref(locale);
+const otherLangHomeHref = getHomeHref(locale === 'zh' ? 'en' : 'zh');
 
 // 36-cell mathematically flush Tang stone-rubbing matrix (碑格):
 // Divides evenly into 12×3 (desktop), 9×4 (tablet), and 6×6 (mobile) with zero orphan cells.
@@ -309,8 +308,12 @@ const stoneCells = [
       </div>
 
       <div class="st-bottom-bar">
-        <a href={editionsHref} class="st-btn">{c.ui.allEditionsCta} →</a>
-        <a href={deploymentHref} class="st-btn st-btn-outline">{c.ui.deploymentCta} →</a>
+        <a href="#stele-hero-title" class="st-btn">
+          {locale === 'zh' ? '回到碑首 ↑' : 'Back to Inscription ↑'}
+        </a>
+        <a href={otherLangHomeHref} class="st-btn st-btn-outline">
+          {locale === 'zh' ? 'Read English Edition →' : '阅读中文原典版 →'}
+        </a>
       </div>
     </section>
   </div>

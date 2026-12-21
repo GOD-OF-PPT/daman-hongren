@@ -43,7 +43,13 @@ const chapters = [
   { href: '#master', label: content.ui.navMaster },
   { href: '#modern', label: content.ui.navModern },
   { href: '#growth', label: content.ui.navGrowth },
+  { href: '#faq', label: content.ui.navFaq },
 ];
+
+// Keep the official canonical homepage (`/` and `/en/`) pure and distraction-free;
+// show the 5-edition switcher & deployment links on archive/atelier routes.
+const showAtelierTools =
+  activeSectionPage !== 'monograph' || currentPath.includes('/editions/');
 ---
 
 <header class="atelier-header" data-edition-bar={activeEdition}>
@@ -65,74 +71,78 @@ const chapters = [
     )}
 
     <div class="atelier-controls">
-      <details class="edition-dropdown">
-        <summary
-          class="control-pill"
-          aria-label={locale === 'zh' ? '切换五套网站设计排版方案' : 'Switch between five typographic design editions'}
-        >
-          <span class="pill-dot" style={`background:${currentEditionSpec.palette[3].hex}`} aria-hidden="true"></span>
-          <span class="pill-text">
-            {content.ui.editionLabel} · {locale === 'zh' ? currentEditionSpec.shortName.zh : currentEditionSpec.shortName.en}
-          </span>
-          <svg class="pill-caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-            <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </summary>
-        <div class="dropdown-panel" role="region" aria-label={locale === 'zh' ? '五套备选排版方案' : 'Five design alternatives'}>
-          <div class="dropdown-head">
-            <span>{locale === 'zh' ? '五式排版备选（实时切换）' : '5 Live Design Editions'}</span>
-            <a href={editionsGalleryHref} class="gallery-link">
-              {locale === 'zh' ? '对比总览 →' : 'Compare All →'}
-            </a>
-          </div>
-          <ul class="edition-list">
-            {EDITION_ORDER.map((id) => {
-              const spec = EDITIONS[id];
-              const isCurrent = activeSectionPage === 'monograph' && id === activeEdition;
-              const href = getEditionHref(id, locale);
-              return (
-                <li>
-                  <a
-                    href={href}
-                    class:list={['edition-option', { 'is-active': isCurrent }]}
-                    aria-current={isCurrent ? 'page' : undefined}
-                  >
-                    <span class="opt-swatches" aria-hidden="true">
-                      <i style={`background:${spec.palette[0].hex}`}></i>
-                      <i style={`background:${spec.palette[3].hex}`}></i>
-                    </span>
-                    <span class="opt-meta">
-                      <strong>
-                        {locale === 'zh' ? `${spec.numeralZh} · ${spec.name.zh}` : `${spec.numeralEn} · ${spec.name.en}`}
-                        {id === DEFAULT_EDITION && (
-                          <em class="default-tag">{locale === 'zh' ? '默认' : 'Default'}</em>
-                        )}
-                      </strong>
-                      <small>{spec.subtitle[locale]}</small>
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      </details>
+      {showAtelierTools && (
+        <>
+          <details class="edition-dropdown">
+            <summary
+              class="control-pill"
+              aria-label={locale === 'zh' ? '切换五套网站设计排版方案' : 'Switch between five typographic design editions'}
+            >
+              <span class="pill-dot" style={`background:${currentEditionSpec.palette[3].hex}`} aria-hidden="true"></span>
+              <span class="pill-text">
+                {content.ui.editionLabel} · {locale === 'zh' ? currentEditionSpec.shortName.zh : currentEditionSpec.shortName.en}
+              </span>
+              <svg class="pill-caret" width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="dropdown-panel" role="region" aria-label={locale === 'zh' ? '五套备选排版方案' : 'Five design alternatives'}>
+              <div class="dropdown-head">
+                <span>{locale === 'zh' ? '五式排版备选（实时切换）' : '5 Live Design Editions'}</span>
+                <a href={editionsGalleryHref} class="gallery-link">
+                  {locale === 'zh' ? '对比总览 →' : 'Compare All →'}
+                </a>
+              </div>
+              <ul class="edition-list">
+                {EDITION_ORDER.map((id) => {
+                  const spec = EDITIONS[id];
+                  const isCurrent = activeSectionPage === 'monograph' && id === activeEdition;
+                  const href = getEditionHref(id, locale);
+                  return (
+                    <li>
+                      <a
+                        href={href}
+                        class:list={['edition-option', { 'is-active': isCurrent }]}
+                        aria-current={isCurrent ? 'page' : undefined}
+                      >
+                        <span class="opt-swatches" aria-hidden="true">
+                          <i style={`background:${spec.palette[0].hex}`}></i>
+                          <i style={`background:${spec.palette[3].hex}`}></i>
+                        </span>
+                        <span class="opt-meta">
+                          <strong>
+                            {locale === 'zh' ? `${spec.numeralZh} · ${spec.name.zh}` : `${spec.numeralEn} · ${spec.name.en}`}
+                            {id === DEFAULT_EDITION && (
+                              <em class="default-tag">{locale === 'zh' ? '默认' : 'Default'}</em>
+                            )}
+                          </strong>
+                          <small>{spec.subtitle[locale]}</small>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </details>
 
-      <a
-        href={editionsGalleryHref}
-        class:list={['utility-link', { 'is-active': activeSectionPage === 'editions' }]}
-        aria-current={activeSectionPage === 'editions' ? 'page' : undefined}
-      >
-        {locale === 'zh' ? '五式总览' : '5 Editions'}
-      </a>
+          <a
+            href={editionsGalleryHref}
+            class:list={['utility-link', { 'is-active': activeSectionPage === 'editions' }]}
+            aria-current={activeSectionPage === 'editions' ? 'page' : undefined}
+          >
+            {locale === 'zh' ? '五式总览' : '5 Editions'}
+          </a>
 
-      <a
-        href={deploymentHref}
-        class:list={['utility-link', { 'is-active': activeSectionPage === 'deployment' }]}
-        aria-current={activeSectionPage === 'deployment' ? 'page' : undefined}
-      >
-        {locale === 'zh' ? '部署方案' : 'Deploy'}
-      </a>
+          <a
+            href={deploymentHref}
+            class:list={['utility-link', { 'is-active': activeSectionPage === 'deployment' }]}
+            aria-current={activeSectionPage === 'deployment' ? 'page' : undefined}
+          >
+            {locale === 'zh' ? '部署方案' : 'Deploy'}
+          </a>
+        </>
+      )}
 
       <a
         href={switchLocaleHref}

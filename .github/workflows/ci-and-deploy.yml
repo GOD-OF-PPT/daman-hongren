@@ -31,7 +31,7 @@ jobs:
 
       - name: Run full verification suite
         env:
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://daman-hongren.org' }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://daman-hongren.com' }}
         run: pnpm verify
 
   deploy-github-pages:
@@ -110,7 +110,7 @@ jobs:
 
       - name: Build static site
         env:
-          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://daman-hongren.org' }}
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://daman-hongren.com' }}
         run: pnpm build
 
       - name: Deploy via Wrangler
