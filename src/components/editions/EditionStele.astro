@@ -13,10 +13,19 @@ const c = SITE_CONTENT[locale];
 const editionsHref = getEditionsGalleryHref(locale);
 const deploymentHref = getDeploymentHref(locale);
 
-// Strip punctuation to display the 30-character monumental Tang stone-rubbing matrix (碑格)
-const stoneGlyphs = Array.from(
+// 36-cell mathematically flush Tang stone-rubbing matrix (碑格):
+// Divides evenly into 12×3 (desktop), 9×4 (tablet), and 6×6 (mobile) with zero orphan cells.
+const rawChars = Array.from(
   '吾向汝说世人生死事大汝等终日只求福田不求出离生死苦海自性若迷福何可救',
 );
+const stoneCells = [
+  { glyph: '◈', kind: 'mark' as const },
+  ...rawChars.map((glyph, idx) => ({
+    glyph,
+    kind: idx >= 26 ? ('gilded' as const) : ('text' as const),
+  })),
+  { glyph: '忍', kind: 'seal' as const },
+];
 ---
 
 <div class="edition-stele">
@@ -31,12 +40,25 @@ const stoneGlyphs = Array.from(
 
         <div class="st-hero-meta">
           <span>{c.hero.eyebrow}</span>
-          <span class="tabular-nums">EDITION II // TANG STELE RUBBING</span>
+          <span class="tabular-nums">
+            {locale === 'zh' ? '唐 · 黄梅东山摩崖金石本 // 601–674 CE' : 'TANG STELE INSCRIPTION // 601–674 CE'}
+          </span>
         </div>
 
         <div class="st-matrix-grid" role="img" aria-label={c.hero.fullQuote} lang="zh-CN">
-          {stoneGlyphs.map((glyph, index) => (
-            <span class:list={['st-glyph', { 'is-gilded': index >= 26 }]}>{glyph}</span>
+          {stoneCells.map((cell) => (
+            <span
+              class:list={[
+                'st-glyph',
+                {
+                  'is-gilded': cell.kind === 'gilded',
+                  'is-mark': cell.kind === 'mark',
+                  'is-seal': cell.kind === 'seal',
+                },
+              ]}
+            >
+              {cell.glyph}
+            </span>
           ))}
         </div>
 
@@ -345,7 +367,7 @@ const stoneGlyphs = Array.from(
     border-bottom: 1px solid rgba(236, 232, 223, 0.14);
   }
 
-  /* Engraved 30-character Tang Stone Matrix (碑格) */
+  /* Engraved 36-cell Tang Stone Matrix (碑格): 6×6 mobile, 9×4 tablet, 12×3 desktop */
   .st-matrix-grid {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
@@ -355,9 +377,15 @@ const stoneGlyphs = Array.from(
     background: #111210;
   }
 
-  @media (min-width: 820px) {
+  @media (min-width: 640px) {
     .st-matrix-grid {
-      grid-template-columns: repeat(10, 1fr);
+      grid-template-columns: repeat(9, 1fr);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .st-matrix-grid {
+      grid-template-columns: repeat(12, 1fr);
     }
   }
 
@@ -368,15 +396,27 @@ const stoneGlyphs = Array.from(
     border-right: 1px solid rgba(236, 232, 223, 0.14);
     border-bottom: 1px solid rgba(236, 232, 223, 0.14);
     font-family: var(--font-serif-zh);
-    font-size: clamp(1.3rem, 2.5vw, 2.15rem);
+    font-size: clamp(1.25rem, 2.2vw, 1.95rem);
     letter-spacing: 0;
     color: #ece8df;
   }
 
   .st-glyph.is-gilded {
     color: #c8a464;
-    background: rgba(200, 164, 100, 0.08);
+    background: rgba(200, 164, 100, 0.09);
     font-weight: 700;
+  }
+
+  .st-glyph.is-mark {
+    color: rgba(200, 164, 100, 0.65);
+    font-size: clamp(1rem, 1.6vw, 1.35rem);
+  }
+
+  .st-glyph.is-seal {
+    color: #111210;
+    background: #c8a464;
+    font-weight: 700;
+    font-size: clamp(1.1rem, 1.8vw, 1.55rem);
   }
 
   .st-hero-lower {

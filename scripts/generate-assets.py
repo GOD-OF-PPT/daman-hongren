@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate museum-grade Open Graph social cards (1200x630) and Apple Touch Icon (180x180)."""
+"""Generate museum-grade Tang Stone Stele (摩崖碑刻) Open Graph social cards (1200x630) and Apple Touch Icon (180x180)."""
 
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -11,14 +11,14 @@ SONGTI = "/System/Library/Fonts/Supplemental/Songti.ttc"
 BASKERVILLE = "/System/Library/Fonts/Supplemental/Baskerville.ttc"
 HEITI = "/System/Library/Fonts/STHeiti Medium.ttc"
 
-# Xuan paper & ink palette (Edition I: Dongshan Scroll)
-PAPER = (245, 241, 232)
-PAPER_SHADE = (237, 231, 219)
-INK = (26, 25, 23)
-MIST = (102, 97, 87)
-RULE = (212, 203, 186)
-CINNABAR = (184, 59, 43)
-IVORY = (245, 241, 232)
+# Tang Stone Stele & Gold Leaf palette (Edition: stele)
+BASALT = (17, 18, 16)          # #111210
+CHAMBER = (24, 25, 22)         # #181916
+CHALK = (236, 232, 223)        # #ECE8DF
+ASH = (169, 164, 153)          # #A9A499
+MORTAR = (58, 57, 52)          # subtle carved hairline grid
+GOLD = (200, 164, 100)         # #C8A464
+GOLD_WASH = (38, 34, 25)       # soft bronze-tinted stone cell
 
 
 def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
@@ -28,100 +28,129 @@ def load_font(path: str, size: int, index: int = 0) -> ImageFont.FreeTypeFont:
         return ImageFont.load_default()
 
 
-def draw_paper_frame(img: Image.Image) -> ImageDraw.ImageDraw:
+def draw_stele_frame(img: Image.Image) -> ImageDraw.ImageDraw:
     draw = ImageDraw.Draw(img)
     w, h = img.size
-    # Subtle horizontal paper grain bands
-    for y in range(0, h, 4):
-        if (y // 4) % 3 == 0:
-            draw.line([(0, y), (w, y)], fill=(242, 237, 227), width=1)
-    # Soft right-side vertical mist wash
-    draw.rectangle([w - 300, 0, w, h], fill=PAPER_SHADE)
-    # Double museum frame
-    draw.rectangle([34, 34, w - 34, h - 34], outline=INK, width=2)
-    draw.rectangle([44, 44, w - 44, h - 44], outline=RULE, width=1)
+    # Subtle stone rubbing vertical striations
+    for x in range(0, w, 6):
+        if (x // 6) % 3 == 0:
+            draw.line([(x, 0), (x, h)], fill=(20, 21, 19), width=1)
+    # Right stone chamber panel
+    draw.rectangle([w - 310, 0, w, h], fill=CHAMBER)
+    # Zero-radius outer border + inner engraved hairline
+    draw.rectangle([34, 34, w - 34, h - 34], outline=MORTAR, width=2)
+    draw.rectangle([44, 44, w - 44, h - 44], outline=(42, 41, 38), width=1)
+    # Gold architectural corner crop-marks
+    m = 34
+    t = 24
+    # top-left
+    draw.line([(m, m + t), (m, m), (m + t, m)], fill=GOLD, width=3)
+    # top-right
+    draw.line([(w - m - t, m), (w - m, m), (w - m, m + t)], fill=GOLD, width=3)
+    # bottom-left
+    draw.line([(m, h - m - t), (m, h - m), (m + t, h - m)], fill=GOLD, width=3)
+    # bottom-right
+    draw.line([(w - m - t, h - m), (w - m, h - m), (w - m, h - m - t)], fill=GOLD, width=3)
     return draw
 
 
-def draw_cinnabar_seal(
+def draw_gold_seal(
     draw: ImageDraw.ImageDraw,
     x: int,
     y: int,
     size: int,
     chars: tuple[str, str, str, str],
 ) -> None:
-    draw.rounded_rectangle([x, y, x + size, y + size], radius=6, fill=CINNABAR)
-    pad = max(4, size // 12)
-    draw.rounded_rectangle(
+    draw.rectangle([x, y, x + size, y + size], fill=BASALT, outline=GOLD, width=3)
+    pad = max(5, size // 11)
+    draw.rectangle(
         [x + pad, y + pad, x + size - pad, y + size - pad],
-        radius=3,
-        outline=IVORY,
-        width=2,
+        outline=GOLD,
+        width=1,
     )
     f = load_font(SONGTI, int(size * 0.34), index=0)
-    # Traditional seal order: top-right, bottom-right, top-left, bottom-left
     positions = [
-        (x + size * 0.71, y + size * 0.28),
+        (x + size * 0.71, y + size * 0.29),
         (x + size * 0.71, y + size * 0.71),
-        (x + size * 0.29, y + size * 0.28),
+        (x + size * 0.29, y + size * 0.29),
         (x + size * 0.29, y + size * 0.71),
     ]
     for ch, (cx, cy) in zip(chars, positions):
         bbox = draw.textbbox((0, 0), ch, font=f)
         tw = bbox[2] - bbox[0]
         th = bbox[3] - bbox[1]
-        draw.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]), ch, fill=IVORY, font=f)
+        draw.text((cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]), ch, fill=GOLD, font=f)
+
+
+def draw_right_stele_matrix(draw: ImageDraw.ImageDraw) -> None:
+    """Draw an engraved 2x8 vertical stone matrix on the right panel."""
+    col_right = "世人生死事大福田"
+    col_left = "自性若迷福何可救"
+    cell_w = 64
+    cell_h = 52
+    start_x = 958
+    start_y = 74
+    glyph_font = load_font(SONGTI, 30, index=0)
+
+    for col_idx, chars in enumerate([col_left, col_right]):
+        is_gold_col = col_idx == 0
+        for row_idx, ch in enumerate(chars):
+            x0 = start_x + col_idx * cell_w
+            y0 = start_y + row_idx * cell_h
+            x1 = x0 + cell_w
+            y1 = y0 + cell_h
+            fill_bg = GOLD_WASH if is_gold_col else BASALT
+            draw.rectangle([x0, y0, x1, y1], fill=fill_bg, outline=MORTAR, width=1)
+            bbox = draw.textbbox((0, 0), ch, font=glyph_font)
+            tw = bbox[2] - bbox[0]
+            th = bbox[3] - bbox[1]
+            cx = (x0 + x1) / 2
+            cy = (y0 + y1) / 2
+            draw.text(
+                (cx - tw / 2 - bbox[0], cy - th / 2 - bbox[1]),
+                ch,
+                fill=GOLD if is_gold_col else CHALK,
+                font=glyph_font,
+            )
 
 
 def generate_og_zh() -> None:
-    img = Image.new("RGB", (1200, 630), PAPER)
-    draw = draw_paper_frame(img)
+    img = Image.new("RGB", (1200, 630), BASALT)
+    draw = draw_stele_frame(img)
 
-    # Vertical ink column divider separating right classical column
-    draw.line([(900, 64), (900, 566)], fill=RULE, width=1)
+    draw.line([(890, 56), (890, 574)], fill=MORTAR, width=1)
+    draw_right_stele_matrix(draw)
+    draw_gold_seal(draw, 982, 502, 74, ("东", "山", "法", "门"))
 
-    # Right classical vertical inscription column
-    vert_font = load_font(SONGTI, 36, index=0)
-    col1 = "世人生死事大"
-    col2 = "自性若迷福何可救"
-    for idx, ch in enumerate(col1):
-        draw.text((1045, 92 + idx * 54), ch, fill=MIST, font=vert_font)
-    for idx, ch in enumerate(col2):
-        draw.text((972, 92 + idx * 54), ch, fill=INK, font=vert_font)
-
-    # Cinnabar seal on lower right
-    draw_cinnabar_seal(draw, 1028, 452, 86, ("东", "山", "法", "门"))
-
-    # Left main editorial typography
-    kicker_font = load_font(HEITI, 22, index=0)
+    kicker_font = load_font(HEITI, 21, index=0)
     title_font = load_font(SONGTI, 66, index=0)
-    quote_font = load_font(SONGTI, 28, index=0)
-    meta_font = load_font(SONGTI, 22, index=0)
+    quote_font = load_font(SONGTI, 27, index=0)
+    meta_font = load_font(SONGTI, 21, index=0)
 
-    draw.text((92, 100), "禅宗五祖 · 大满弘忍大师 · 六祖坛经行由品", fill=CINNABAR, font=kicker_font)
-    draw.line([(92, 144), (240, 144)], fill=CINNABAR, width=2)
+    draw.text((88, 96), "禅宗五祖 · 大满弘忍大师 · 唐黄梅东山摩崖拓本", fill=GOLD, font=kicker_font)
+    draw.line([(88, 138), (280, 138)], fill=GOLD, width=2)
 
-    draw.text((88, 178), "自性若迷，", fill=INK, font=title_font)
-    draw.text((88, 266), "福何可救？", fill=INK, font=title_font)
+    draw.text((84, 174), "自性若迷，", fill=CHALK, font=title_font)
+    draw.text((84, 262), "福何可救？", fill=GOLD, font=title_font)
 
     draw.text(
-        (92, 384),
+        (88, 382),
         "吾向汝说，世人生死事大，汝等终日只求福田，",
-        fill=MIST,
+        fill=ASH,
         font=quote_font,
     )
     draw.text(
-        (92, 428),
+        (88, 426),
         "不求出离生死苦海；自性若迷，福何可救？",
-        fill=MIST,
+        fill=ASH,
         font=quote_font,
     )
 
-    draw.line([(92, 498), (840, 498)], fill=RULE, width=1)
+    draw.line([(88, 496), (832, 496)], fill=MORTAR, width=1)
     draw.text(
-        (92, 520),
+        (88, 520),
         "偈句精解  ·  东山法门  ·  当代现实意义  ·  个人发展与悟解",
-        fill=INK,
+        fill=CHALK,
         font=meta_font,
     )
 
@@ -131,54 +160,48 @@ def generate_og_zh() -> None:
 
 
 def generate_og_en() -> None:
-    img = Image.new("RGB", (1200, 630), PAPER)
-    draw = draw_paper_frame(img)
+    img = Image.new("RGB", (1200, 630), BASALT)
+    draw = draw_stele_frame(img)
 
-    draw.line([(900, 64), (900, 566)], fill=RULE, width=1)
+    draw.line([(890, 56), (890, 574)], fill=MORTAR, width=1)
+    draw_right_stele_matrix(draw)
+    draw_gold_seal(draw, 982, 502, 74, ("大", "满", "弘", "忍"))
 
-    # Vertical Chinese calligraphy watermark on right panel
-    vert_font = load_font(SONGTI, 38, index=0)
-    col = "自性若迷福何可救"
-    for idx, ch in enumerate(col):
-        draw.text((1010, 74 + idx * 46), ch, fill=MIST, font=vert_font)
-
-    draw_cinnabar_seal(draw, 990, 472, 78, ("大", "满", "弘", "忍"))
-
-    kicker_font = load_font(BASKERVILLE, 22, index=0)
+    kicker_font = load_font(BASKERVILLE, 21, index=0)
     title_font = load_font(BASKERVILLE, 54, index=0)
-    quote_font = load_font(BASKERVILLE, 25, index=2)  # Italic if available
-    meta_font = load_font(BASKERVILLE, 21, index=0)
+    quote_font = load_font(BASKERVILLE, 25, index=2)
+    meta_font = load_font(BASKERVILLE, 20, index=0)
 
     draw.text(
-        (90, 96),
+        (88, 94),
         "FIFTH CHAN PATRIARCH DAMAN HONGREN  ·  601–674 CE",
-        fill=CINNABAR,
+        fill=GOLD,
         font=kicker_font,
     )
-    draw.line([(90, 136), (250, 136)], fill=CINNABAR, width=2)
+    draw.line([(88, 134), (280, 134)], fill=GOLD, width=2)
 
-    draw.text((88, 168), "If Self-Nature Is Deluded,", fill=INK, font=title_font)
-    draw.text((88, 236), "How Can Blessings", fill=INK, font=title_font)
-    draw.text((88, 304), "Save You?", fill=INK, font=title_font)
+    draw.text((84, 166), "If Self-Nature Is Deluded,", fill=CHALK, font=title_font)
+    draw.text((84, 234), "How Can Blessings", fill=CHALK, font=title_font)
+    draw.text((84, 302), "Save You?", fill=GOLD, font=title_font)
 
     draw.text(
-        (90, 398),
+        (88, 396),
         "“All day long you seek only fields of merit, never striving",
-        fill=MIST,
+        fill=ASH,
         font=quote_font,
     )
     draw.text(
-        (90, 434),
+        (88, 432),
         "to emerge from the bitter sea of birth and death.”",
-        fill=MIST,
+        fill=ASH,
         font=quote_font,
     )
 
-    draw.line([(90, 498), (840, 498)], fill=RULE, width=1)
+    draw.line([(88, 496), (832, 496)], fill=MORTAR, width=1)
     draw.text(
-        (90, 522),
+        (88, 522),
         "Exegesis  ·  East Mountain Zen  ·  Modern Resonance  ·  Personal Awakening",
-        fill=INK,
+        fill=CHALK,
         font=meta_font,
     )
 
@@ -188,16 +211,16 @@ def generate_og_en() -> None:
 
 
 def generate_apple_touch_icon() -> None:
-    img = Image.new("RGB", (180, 180), CINNABAR)
+    img = Image.new("RGB", (180, 180), BASALT)
     draw = ImageDraw.Draw(img)
-    draw.rounded_rectangle([14, 14, 166, 166], radius=18, outline=IVORY, width=5)
-    draw.rounded_rectangle([24, 24, 156, 156], radius=10, outline=(245, 241, 232), width=2)
+    draw.rectangle([12, 12, 168, 168], outline=GOLD, width=5)
+    draw.rectangle([24, 24, 156, 156], outline=MORTAR, width=2)
     f = load_font(SONGTI, 84, index=0)
     ch = "忍"
     bbox = draw.textbbox((0, 0), ch, font=f)
     tw = bbox[2] - bbox[0]
     th = bbox[3] - bbox[1]
-    draw.text(((180 - tw) / 2 - bbox[0], (180 - th) / 2 - bbox[1]), ch, fill=IVORY, font=f)
+    draw.text(((180 - tw) / 2 - bbox[0], (180 - th) / 2 - bbox[1]), ch, fill=GOLD, font=f)
     out = PUBLIC / "apple-touch-icon.png"
     img.save(out, format="PNG", optimize=True)
     print(f"Generated {out} ({img.size[0]}x{img.size[1]})")

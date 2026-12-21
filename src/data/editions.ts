@@ -24,8 +24,8 @@ export interface EditionSpec {
 export const EDITIONS: Record<EditionId, EditionSpec> = {
   dongshan: {
     id: 'dongshan',
-    numeralZh: '壹',
-    numeralEn: '01',
+    numeralZh: '贰',
+    numeralEn: '02',
     name: {
       zh: '东山卷轴 · 当代博物志版',
       en: 'East Mountain Scroll · Museum Monograph',
@@ -59,8 +59,8 @@ export const EDITIONS: Record<EditionId, EditionSpec> = {
       en: 'Measured, tactile museum cadence balancing Song-dynasty book poise with modern legibility',
     },
     designRationale: {
-      zh: '以「留白即自性」为构图母题：首屏将三十字法语以传统竖排直书悬置右侧，配朱砂「东山法门」印章，与左侧现代横排导读构成古今对话。正文章节以卷壹至卷陆展开，保留古籍「眉批」侧栏，让深度释义与现实镜鉴自然错落，是最具普适收藏感的默认旗舰版式。',
-      en: 'Built around negative space as visual stillness: the 30-character admonition hangs vertically beside an authentic cinnabar seal while modern horizontal commentary opens opposite it. Chapter folios and margin annotations unify scholarly depth with effortless readability—making it our flagship default.',
+      zh: '以「留白即自性」为构图母题：首屏将三十四字法语以传统竖排直书悬置右侧，配朱砂「东山法门」印章，与左侧现代横排导读构成古今对话。正文章节以卷壹至卷陆展开，保留古籍「眉批」侧栏，作为温润典雅的浅色博物卷轴备选方案。',
+      en: 'Built around negative space as visual stillness: classical vertical calligraphy hangs beside a cinnabar seal opposite horizontal monograph prose and margin annotations—preserved as a warm light-mode museum scroll alternative.',
     },
     bestFor: {
       zh: '品牌主站默认发布、文化专题深度阅读、桌面与移动全端均衡传播',
@@ -70,8 +70,8 @@ export const EDITIONS: Record<EditionId, EditionSpec> = {
   },
   stele: {
     id: 'stele',
-    numeralZh: '贰',
-    numeralEn: '02',
+    numeralZh: '壹',
+    numeralEn: '01',
     name: {
       zh: '摩崖碑刻 · 拓片金石版',
       en: 'Tang Stone Stele · Ink Rubbing & Gold Leaf',
@@ -81,8 +81,8 @@ export const EDITIONS: Record<EditionId, EditionSpec> = {
       en: 'Stele',
     },
     subtitle: {
-      zh: '墨石拓片黑底 × 三十字碑格矩阵 × 鎏金细线',
-      en: 'Basalt Ink Rubbing × Carved Character Matrix × Bronze-Gold Hairlines',
+      zh: '墨石拓片黑底 × 36 格唐碑矩阵 × 古铜鎏金细线',
+      en: 'Basalt Ink Rubbing × 36-Cell Carved Matrix × Bronze-Gold Hairlines',
     },
     themeColor: '#111210',
     colorScheme: 'dark',
@@ -105,8 +105,8 @@ export const EDITIONS: Record<EditionId, EditionSpec> = {
       en: 'Solemn and weighty—like reading a Tang-dynasty stone inscription by lamplight, underscoring existential urgency',
     },
     designRationale: {
-      zh: '取材唐代石刻拓片与金缮美学：以深玄石色收拢外界喧嚣，将弘忍大师三十字法语逐字镌刻入 1px 碑格矩阵中，配建筑裁切十字准星与古铜鎏金高光。摒弃一切廉价发光渐变，仅凭明度对比、石刻秩序与大字序数营造庄严感，适合夜间深度沉思。',
-      en: 'Inspired by Tang stone rubbings and kintsugi restraint: deep basalt absorbs distraction while every character of the gatha sits inside an engraved hairline stone grid framed by architectural crop-marks. Free of flashy gradients, its gravity comes purely from contrast, proportion, and gold-leaf accents.',
+      zh: '已选定为本站默认主站版式。取材唐代石刻拓片与金缮美学：以深玄石色收拢外界喧嚣，将弘忍大师三十四字法语配起止金石印记镌刻入 36 格满版 1px 碑格矩阵（桌面 12×3、平板 9×4、移动 6×6 零空缺），末八字「自性若迷福何可救」以古铜鎏金点亮，庄严肃穆。',
+      en: 'Selected as the official default homepage. Inspired by Tang stone rubbings and kintsugi restraint: deep basalt absorbs noise while the 34-character admonition and incipit/seal glyphs fill a flush 36-cell hairline matrix (12×3 desktop, 9×4 tablet, 6×6 mobile) with gilded bronze highlights.',
     },
     bestFor: {
       zh: '偏爱深色沉浸阅读的访客、夜间思辨体验、艺术与建筑向审美群体',

@@ -7,11 +7,11 @@ export type EditionId = 'dongshan' | 'stele' | 'mist' | 'sutra' | 'swiss';
  * to the canonical root homepage (`/` and `/en/`).
  * Options: 'dongshan' | 'stele' | 'mist' | 'sutra' | 'swiss'
  */
-export const DEFAULT_EDITION: EditionId = 'dongshan';
+export const DEFAULT_EDITION: EditionId = 'stele';
 
 export const EDITION_ORDER: readonly EditionId[] = [
-  'dongshan',
   'stele',
+  'dongshan',
   'mist',
   'sutra',
   'swiss',
