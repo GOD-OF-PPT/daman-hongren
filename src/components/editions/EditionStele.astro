@@ -25,11 +25,14 @@ const stoneCells = [
   })),
   { glyph: '忍', kind: 'seal' as const },
 ];
+const eyebrowParts = c.hero.eyebrow.split(' · ');
+const eyebrowLead = eyebrowParts.slice(0, -1).join(' · ');
+const eyebrowTail = eyebrowParts[eyebrowParts.length - 1] || '';
 ---
 
 <div class="edition-stele">
   <!-- HERO: Tang Stone Stele Rubbing with Engraved 碑格 Character Matrix -->
-  <section class="st-hero" aria-labelledby="stele-hero-title">
+  <section id="stele-top" class="st-hero" aria-labelledby="stele-hero-title">
     <div class="st-shell">
       <div class="st-crop-frame">
         <span class="st-corner tl" aria-hidden="true"></span>
@@ -38,9 +41,13 @@ const stoneCells = [
         <span class="st-corner br" aria-hidden="true"></span>
 
         <div class="st-hero-meta">
-          <span>{c.hero.eyebrow}</span>
-          <span class="tabular-nums">
-            {locale === 'zh' ? '唐 · 黄梅东山摩崖金石本 // 601–674 CE' : 'TANG STELE INSCRIPTION // 601–674 CE'}
+          <span class="st-meta-item">
+            {eyebrowLead ? `${eyebrowLead} · ` : ''}
+            <span class="st-nowrap">{eyebrowTail}</span>
+          </span>
+          <span class="st-meta-item tabular-nums">
+            {locale === 'zh' ? '唐 · 黄梅东山摩崖金石本 // ' : 'TANG STELE INSCRIPTION // '}
+            <span class="st-nowrap">601–674&nbsp;CE</span>
           </span>
         </div>
 
@@ -159,8 +166,8 @@ const stoneCells = [
               {c.exegesis.comparisonRows.map((r) => (
                 <tr>
                   <td class="st-td-key">{r.dimension}</td>
-                  <td>{r.meritSeeking}</td>
-                  <td class="st-td-gold">{r.selfNature}</td>
+                  <td data-label={c.ui.meritColumnLabel}>{r.meritSeeking}</td>
+                  <td class="st-td-gold" data-label={c.ui.natureColumnLabel}>{r.selfNature}</td>
                 </tr>
               ))}
             </tbody>
@@ -174,8 +181,9 @@ const stoneCells = [
       <div class="st-chamber-header">
         <span class="st-big-num tabular-nums">03</span>
         <div>
-          <span class="st-kicker">{c.master.chapterLabel} · {c.master.lifespan}</span>
+          <span class="st-kicker">{c.master.chapterLabel}</span>
           <h2>{c.master.title}</h2>
+          <p class="st-lifespan">{c.master.lifespan}</p>
           <p class="st-lead">{c.master.intro}</p>
         </div>
       </div>
@@ -308,7 +316,7 @@ const stoneCells = [
       </div>
 
       <div class="st-bottom-bar">
-        <a href="#stele-hero-title" class="st-btn">
+        <a href="#stele-top" class="st-btn">
           {locale === 'zh' ? '回到碑首 ↑' : 'Back to Inscription ↑'}
         </a>
         <a href={otherLangHomeHref} class="st-btn st-btn-outline">
@@ -358,16 +366,37 @@ const stoneCells = [
 
   .st-hero-meta {
     display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
     font-family: var(--font-mono);
-    font-size: 0.76rem;
-    letter-spacing: 0.12em;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    line-height: 1.55;
     color: #c8a464;
-    margin-bottom: 1.75rem;
-    padding-bottom: 0.9rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.85rem;
     border-bottom: 1px solid rgba(236, 232, 223, 0.14);
+  }
+
+  @media (min-width: 760px) {
+    .st-hero-meta {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  .st-meta-item {
+    text-wrap: pretty;
+  }
+
+  .st-nowrap {
+    white-space: nowrap;
   }
 
   /* Engraved 36-cell Tang Stone Matrix (碑格): 6×6 mobile, 9×4 tablet, 12×3 desktop */
@@ -476,6 +505,8 @@ const stoneCells = [
   .st-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 0.68rem 1.25rem;
     background: #c8a464;
     color: #111210;
@@ -519,20 +550,42 @@ const stoneCells = [
 
   .st-chamber-header {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 1.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
     align-items: start;
-    padding-bottom: 1.65rem;
-    margin-bottom: 1.85rem;
+    padding-bottom: 1.4rem;
+    margin-bottom: 1.5rem;
     border-bottom: 1px solid rgba(236, 232, 223, 0.14);
   }
 
   .st-big-num {
     font-family: var(--font-mono);
-    font-size: clamp(2.2rem, 4.5vw, 3.8rem);
-    line-height: 0.9;
-    color: rgba(200, 164, 100, 0.55);
+    font-size: 1.7rem;
+    line-height: 1;
+    color: rgba(200, 164, 100, 0.65);
     font-weight: 700;
+  }
+
+  @media (min-width: 640px) {
+    .st-chamber-header {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 1.5rem;
+      padding-bottom: 1.65rem;
+      margin-bottom: 1.85rem;
+    }
+
+    .st-big-num {
+      font-size: clamp(2.3rem, 4.5vw, 3.8rem);
+      line-height: 0.9;
+      color: rgba(200, 164, 100, 0.55);
+    }
+  }
+
+  .st-lifespan {
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    color: #c8a464;
+    margin: 0 0 0.55rem;
   }
 
   .st-kicker {
@@ -746,12 +799,114 @@ const stoneCells = [
 
   .st-td-key {
     font-weight: 700;
-    white-space: nowrap;
+    width: 20%;
+    min-width: 110px;
   }
 
   .st-td-gold {
     background: rgba(200, 164, 100, 0.08);
     color: #f3efe6;
+  }
+
+  /* Semantic Stacked Comparison Cards on Mobile (< 720px) — zero horizontal clipping */
+  @media (max-width: 719px) {
+    .st-table {
+      border: none;
+    }
+
+    .st-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .st-table,
+    .st-table tbody,
+    .st-table tr,
+    .st-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .st-table tr {
+      border: 1px solid rgba(236, 232, 223, 0.18);
+      background: #121311;
+      margin-bottom: 0.95rem;
+    }
+
+    .st-table tr:last-child {
+      margin-bottom: 0;
+    }
+
+    .st-table td {
+      border: none;
+      border-bottom: 1px solid rgba(236, 232, 223, 0.12);
+      padding: 0.85rem 1rem;
+    }
+
+    .st-table td:last-child {
+      border-bottom: none;
+    }
+
+    .st-table .st-td-key {
+      width: 100%;
+      min-width: 0;
+      background: #1d1f1b;
+      color: #c8a464;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      white-space: normal;
+    }
+
+    .st-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #a9a499;
+      margin-bottom: 0.3rem;
+    }
+
+    .st-table td.st-td-gold::before {
+      color: #c8a464;
+    }
+  }
+
+  /* Reclaim nested mobile horizontal chrome (< 640px) */
+  @media (max-width: 639px) {
+    .st-shell {
+      padding-inline: 0.8rem;
+    }
+
+    .st-hero {
+      padding: 1.15rem 0 1.75rem;
+    }
+
+    .st-crop-frame,
+    .st-chamber {
+      padding: 1.25rem 1rem;
+    }
+
+    .st-chambers {
+      gap: 1.5rem;
+    }
+
+    .st-slab,
+    .st-chronicle-cell,
+    .st-inset-slab,
+    .st-treatise,
+    .st-ordering-slab {
+      padding: 1.15rem 1rem;
+    }
   }
 
   .st-treatise,

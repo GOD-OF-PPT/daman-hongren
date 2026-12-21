@@ -38,12 +38,12 @@ const deploymentHref = getDeploymentHref(locale);
 const currentEditionSpec = EDITIONS[activeEdition];
 
 const chapters = [
-  { href: '#origin', label: content.ui.navOrigin },
-  { href: '#exegesis', label: content.ui.navExegesis },
-  { href: '#master', label: content.ui.navMaster },
-  { href: '#modern', label: content.ui.navModern },
-  { href: '#growth', label: content.ui.navGrowth },
-  { href: '#faq', label: content.ui.navFaq },
+  { href: '#origin', num: '01', label: content.ui.navOrigin, mobileLabel: locale === 'zh' ? '溯源' : 'Origin' },
+  { href: '#exegesis', num: '02', label: content.ui.navExegesis, mobileLabel: locale === 'zh' ? '精解' : 'Exegesis' },
+  { href: '#master', num: '03', label: content.ui.navMaster, mobileLabel: locale === 'zh' ? '五祖' : 'Hongren' },
+  { href: '#modern', num: '04', label: content.ui.navModern, mobileLabel: locale === 'zh' ? '现实' : 'Modern' },
+  { href: '#growth', num: '05', label: content.ui.navGrowth, mobileLabel: locale === 'zh' ? '悟解' : 'Awakening' },
+  { href: '#faq', num: '06', label: content.ui.navFaq, mobileLabel: locale === 'zh' ? '问答' : 'Q&A' },
 ];
 
 // Keep the official canonical homepage (`/` and `/en/`) pure and distraction-free;
@@ -156,6 +156,25 @@ const showAtelierTools =
       </a>
     </div>
   </div>
+
+  {showChapterNav && (
+    <nav
+      class="mobile-chapter-rail"
+      aria-label={locale === 'zh' ? '移动端章节导航' : 'Mobile chapter navigation'}
+      data-mobile-rail
+    >
+      {chapters.map((item, idx) => (
+        <a
+          href={item.href}
+          class:list={['mobile-rail-link', { 'is-current': idx === 0 }]}
+          data-rail-target={item.href.slice(1)}
+        >
+          <span class="rail-num tabular-nums">{item.num}</span>
+          <span>{item.mobileLabel}</span>
+        </a>
+      ))}
+    </nav>
+  )}
 </header>
 
 <script>
@@ -185,6 +204,48 @@ const showAtelierTools =
       });
     }
   });
+
+  // Sync active mobile chapter pill with scroll position (horizontal-only rail scroll)
+  const mobileRail = document.querySelector<HTMLElement>('[data-mobile-rail]');
+  if (mobileRail && 'IntersectionObserver' in window) {
+    const railLinks = Array.from(mobileRail.querySelectorAll<HTMLAnchorElement>('[data-rail-target]'));
+    const sections = railLinks
+      .map((link) => {
+        const id = link.dataset.railTarget;
+        return id ? document.getElementById(id) : null;
+      })
+      .filter((el): el is HTMLElement => el !== null);
+
+    const setActive = (id: string) => {
+      railLinks.forEach((link) => {
+        const match = link.dataset.railTarget === id;
+        link.classList.toggle('is-current', match);
+        if (match) {
+          const targetLeft = link.offsetLeft - mobileRail.clientWidth / 2 + link.clientWidth / 2;
+          mobileRail.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible?.target.id) {
+          setActive(visible.target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -60% 0px', threshold: [0.05, 0.25] },
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    railLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        if (link.dataset.railTarget) setActive(link.dataset.railTarget);
+      });
+    });
+  }
 </script>
 
 <style>
@@ -202,7 +263,7 @@ const showAtelierTools =
   .atelier-inner {
     max-width: 1320px;
     margin: 0 auto;
-    padding: 0.65rem clamp(1rem, 3vw, 2.2rem);
+    padding: 0.45rem clamp(0.85rem, 3vw, 2.2rem);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -213,6 +274,7 @@ const showAtelierTools =
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
+    min-height: 44px;
     text-decoration: none;
     flex-shrink: 0;
   }
@@ -287,7 +349,8 @@ const showAtelierTools =
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.38rem 0.72rem;
+    min-height: 44px;
+    padding: 0.4rem 0.75rem;
     border: 1px solid var(--rule);
     border-radius: var(--radius);
     background: var(--surface);
@@ -449,11 +512,12 @@ const showAtelierTools =
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 2.6rem;
-    padding: 0.38rem 0.68rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.45rem 0.85rem;
     border: 1px solid var(--ink);
     border-radius: var(--radius);
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 600;
     letter-spacing: 0.04em;
     text-decoration: none;
@@ -467,6 +531,50 @@ const showAtelierTools =
     color: var(--bg);
   }
 
+  /* Mobile Chapter Quick-Jump Rail (< 1120px) */
+  .mobile-chapter-rail {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-top: 1px solid var(--rule);
+    padding: 0 0.65rem;
+  }
+
+  .mobile-chapter-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-rail-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    min-height: 44px;
+    padding: 0 0.65rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    flex-shrink: 0;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .mobile-rail-link:hover,
+  .mobile-rail-link.is-current {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .rail-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    opacity: 0.75;
+  }
+
   @media (min-width: 768px) {
     .utility-link {
       display: inline-flex;
@@ -476,6 +584,10 @@ const showAtelierTools =
   @media (min-width: 1120px) {
     .chapter-nav {
       display: flex;
+    }
+
+    .mobile-chapter-rail {
+      display: none;
     }
   }
 
