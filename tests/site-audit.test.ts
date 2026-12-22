@@ -274,4 +274,20 @@ describe('Built Static Site Integrity, TDK/SEO, i18n & Five Editions Audit', () 
     expect(sitemap).toContain('<loc>https://daman-hongren.com/</loc>');
     expect(sitemap).toContain('<loc>https://daman-hongren.com/en/</loc>');
   });
+
+  it('renders the footer contact card with mailto and copy controls in both Chinese and English editions', () => {
+    for (const rel of INDEXABLE_HTML_FILES) {
+      const { doc } = readHtml(rel);
+      const card = doc.querySelector('footer .footer-contact-card');
+      expect(card, `${rel} missing .footer-contact-card`).not.toBeNull();
+
+      const mailLink = doc.querySelector('footer a[href="mailto:gordonhu2025@gmail.com"]');
+      expect(mailLink, `${rel} missing footer mailto link`).not.toBeNull();
+      expect(mailLink?.textContent).toContain('gordonhu2025@gmail.com');
+      expect(mailLink?.getAttribute('translate')).toBe('no');
+
+      const copyBtn = doc.querySelector('footer .copy-email-btn[data-copy-email="gordonhu2025@gmail.com"]');
+      expect(copyBtn, `${rel} missing footer copy email button`).not.toBeNull();
+    }
+  });
 });

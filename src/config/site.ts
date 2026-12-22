@@ -31,6 +31,7 @@ export const BASE_PATH = (
 
 export const SITE_META = {
   repoUrl: 'https://github.com/GOD-OF-PPT/daman-hongren',
+  contactEmail: 'gordonhu2025@gmail.com',
   brandZh: '大满弘忍 · 东山法门',
   brandEn: 'Daman Hongren · East Mountain',
   sealTextZh: '东山法门',
